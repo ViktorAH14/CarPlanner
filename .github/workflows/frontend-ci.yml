@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   push:
-    branches: [main, task/18-separate-workflows]
+    branches: [main, task/18-separate-ci-workflows]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-ci.yml"
