@@ -67,6 +67,9 @@ docs/
 # ==========================
 # Frontend (Flutter)
 # ==========================
+# FVM Version Cache
+/frontend/.fvm/
+
 /frontend/.metadata
 /frontend/android/
 /frontend/linux/
