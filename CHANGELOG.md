@@ -13,11 +13,24 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 While the version is `0.x`, the API is considered unstable; see
 [CONTRIBUTING.md](./CONTRIBUTING.md), "Versioning & Releases".
 
-## [Unreleased]
+## [2026-12-01] — Backend v0.3.0 / Frontend v0.2.1
 
-- Nothing yet. Next changes will be summarized here after the next release.
+### Backend (backend-v0.3.0)
 
----
+- **Linting:** added a lint script covering `eslint.config.cjs`.
+
+### Frontend (frontend-v0.2.1)
+
+- **Fix:** resolved analyzer warnings found by CI (deprecated `withOpacity`, dangling library doc comment, invalid `await` in widget test).
+
+### Infrastructure & Docs
+
+- **CI:** added separate frontend CI pipeline (`flutter analyze`, tests, `dart doc` with artifact upload) and path filtering for both pipelines; pinned Flutter version via FVM. Internal changes, no version bump.
+
+### Comparison Links
+
+- Backend: [Compare backend-v0.2.0...backend-v0.3.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.2.0...backend-v0.3.0)
+- Frontend: [Compare frontend-v0.2.0...frontend-v0.2.1](https://github.com/ViktorAH14/CarPlanner/compare/frontend-v0.2.0...frontend-v0.2.1)
 
 ## [0.2.0] - 2026-11-17
 
