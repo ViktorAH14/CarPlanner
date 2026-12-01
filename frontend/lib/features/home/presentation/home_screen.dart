@@ -21,7 +21,8 @@
 ///
 /// ## Dependencies
 /// - `package:flutter/material.dart`
-///
+library;
+
 import 'package:flutter/material.dart';
 
 /// A stateless widget representing the home screen of the CarPlanner app.
@@ -75,7 +76,10 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Plan maintenance and take into account the costs of the vehicle.',
-          style: TextStyle(color: Colors.grey.withOpacity(0.7), fontSize: 16),
+          style: TextStyle(
+            color: Colors.grey.withValues(alpha: 0.7),
+            fontSize: 16,
+          ),
         ),
       ],
     );
@@ -107,7 +111,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildStatCard(String label, String value, Color baseColor) {
     // Use withOpacity safely; for Material 3 it's still acceptable for backgrounds.
     // If you want to avoid any deprecation warnings entirely, you can use Color.fromRGBO instead.
-    final cardColor = baseColor.withOpacity(0.08);
+    final cardColor = baseColor.withValues(alpha: 0.08);
 
     return Expanded(
       child: Card(

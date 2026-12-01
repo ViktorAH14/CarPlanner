@@ -30,8 +30,8 @@ CarPlanner/
 │   │   ├── controllers/                  # HTTP request handlers
 │   │   ├── middleware/                   # JWT authentication middleware
 │   │   ├── models/                       # Sequelize models
-│   │   ├── routes/                       # API route definitions
-│   │   ├── services/                     # Business logic
+│   │   ├── routes/                      # API route definitions
+│   │   ├── services/                    # Business logic
 │   │   └── utils/                        # Shared utilities (logger)
 │   ├── tests/                            # API tests (Jest + Supertest)
 │   └── package.json                      # Backend manifest (version managed by release-please)
@@ -45,6 +45,7 @@ CarPlanner/
 │   │               └── home_screen.dart  # Main dashboard with stats cards and actions
 │   ├── test/                             # Flutter tests (Flutter Test)
 │   │   └── home_screen_test.dart         # Widget tests for HomeScreen
+│   ├── .fvmrc                            # Pinned Flutter SDK version (source of truth for FVM and CI)
 │   ├── pubspec.yaml                      # Flutter project configuration (version managed by release-please)
 │   └── pubspec.lock                      # Dependency lock file
 ├── docker/
@@ -54,15 +55,17 @@ CarPlanner/
 │   ├── ISSUE_TEMPLATE/                   # Issue templates (bug, feature, task, test, security, docs, performance)
 │   ├── PULL_REQUEST_TEMPLATE/            # PR templates (default + typed variants)
 │   └── workflows/
-│       └── release.yml                   # Release automation (release-please)
+│       ├── release.yml                   # Release automation (release-please)
+│       ├── backend-ci.yml                # CI pipeline for backend (tests, lint, coverage)
+│       └── frontend-ci.yml               # CI pipeline for frontend (analyze, tests, dart doc)
 ├── docker-compose.yml                    # Container orchestration
 ├── .env.example                          # Environment variables template
 ├── release-please-config.json            # Release-please configuration (per-component releases)
-├── .release-please-manifest.json         # Last released version of each component
-├── CHANGELOG.md                          # Hand-written release summary (root)
+├── .release-please-manifest.json          # Last released version of each component
+├── CHANGELOG.md                           # Hand-written release summary (root)
 ├── CONTRIBUTING.md                       # Contribution guide
 ├── README.md                             # This documentation (English)
-├── README_RU.md                          # Documentation in Russian
+├── README_RU.md                           # Documentation in Russian
 └── LICENSE                               # MIT License
 ```
 
@@ -82,13 +85,15 @@ The frontend implements a clean feature-based architecture with a Material 3 UI 
 
 **How to Generate Frontend Documentation**
 
+The Flutter SDK is managed by [FVM](https://fvm.app/) — the pinned version lives in `frontend/.fvmrc`, and CI uses the same file. Run all frontend commands through FVM so your local SDK matches CI.
+
 From the `frontend/` directory, run:
 
 ```bash
-dart doc --open
+fvm dart doc --open
 ```
 
-This generates HTML documentation in `CarPlanner/frontend/doc/api` and opens it in your browser.
+This generates HTML documentation in `CarPlanner/frontend/doc/api` (git-ignored) and opens it in your browser.
 
 ---
 
@@ -143,11 +148,13 @@ Before each run, the test suite drops and recreates all tables (`sequelize.sync(
 
 ### 🧪 Frontend Testing
 
+The frontend uses [FVM](https://fvm.app/) to pin the Flutter SDK version (see `frontend/.fvmrc` — the same version is used by CI).
+
 To run Flutter tests for the frontend:
 
 ```bash
 cd frontend
-flutter test
+fvm flutter test
 ```
 
 All widget tests (e.g., `test/home_screen_test.dart`) must pass before merging any frontend changes.
@@ -184,6 +191,72 @@ The authentication module is fully implemented and tested. Login returns a signe
 | POST   | `/api/protected/data`    | Example authenticated write | 200 OK  | 401 (missing/invalid/expired token) |
 
 ---
+
+## 🛠 CI Artifacts & Local Dev Checks (Backend)
+
+These artifacts are automatically produced by GitHub Actions for every PR and can also be run locally.
+
+- **API Documentation (JSDoc).** The jsdoc-docs artifact contains the generated HTML docs in GitHub Actions.
+
+To generate locally from the backend directory:
+
+```bash
+cd backend
+npm run generate:docs
+```
+
+Output location: backend/docs/jsdoc/index.html.
+
+- **Test Coverage Report.** The coverage-report artifact holds the HTML coverage report.
+
+Locally, you can generate it with:
+
+```bash
+cd backend
+npm run test:coverage
+```
+
+Report output: backend/coverage/index.html.
+
+- **Style Checks (Format & Lint).** These run in CI and are recommended before committing.
+
+Run locally from the backend directory:
+
+```bash
+cd backend
+npm run check-format
+npm run lint
+```
+
+Keeping these checks green ensures consistent code quality and stable documentation artifacts.
+
+Note: The backend CI pipeline is defined in .github/workflows/backend-ci.yml and includes steps for linting, formatting, unit tests, and coverage reporting.
+
+---
+
+## 🛠 CI Artifacts & Local Dev Checks (Frontend)
+
+The frontend pipeline (`.github/workflows/frontend-ci.yml`) runs on every push and PR touching `frontend/`: it reads the SDK version from `frontend/.fvmrc`, then runs analysis, widget tests, and documentation generation. Caching is enabled for both the Flutter SDK and pub dependencies, so subsequent runs are fast.
+
+- **API Documentation (dart doc).** The `frontend-docs` artifact contains the generated HTML docs in GitHub Actions.
+
+To generate locally from the frontend directory:
+
+```bash
+cd frontend
+fvm dart doc
+```
+
+Output location: frontend/doc/api/index.html.
+
+- **Static Analysis.** The pipeline fails if `flutter analyze` reports issues.
+
+Run locally from the frontend directory:
+
+```bash
+cd frontend
+fvm flutter analyze
+```
 
 ## 📦 Versioning & Releases
 

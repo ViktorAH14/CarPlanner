@@ -10,7 +10,9 @@ Thank you for considering a contribution! This guide describes how to set up the
 
 ## 🛠 Developer Setup
 
-The project is fully containerized — you do not need to install Node.js or PostgreSQL locally.
+Note: the backend is fully containerized, but the frontend requires a local
+Flutter SDK — install it through FVM (see Frontend below) rather than a
+system-wide `flutter` package, so your version matches `.fvmrc` and CI.
 
 ### Backend
 
@@ -29,12 +31,43 @@ docker compose run --rm backend npm run test
 The server runs on port 3000; the Node.js debugger is available on port 9229.
 Tests use an isolated database (`carplanner_test_db`) and recreate all tables on each run.
 
-### Frontend
+**Optional local CI checks (run from backend/):**
 
 ```bash
-cd frontend
-flutter test
+cd backend
+npm run check-format      # Prettier formatting check
+npm run lint              # ESLint checks
+npm run test:coverage     # Generate coverage report
+npm run generate:docs     # Generate JSDoc HTML docs
 ```
+
+### Frontend
+
+Flutter SDK is managed by [FVM](https://fvm.app/) — the version for the
+frontend lives in `frontend/.fvmrc` and is the single source of truth.
+CI reads the same file, so your local SDK always matches the pipeline.
+
+```bash
+# 1. Install FVM (Linux/macOS: see https://fvm.app for other options)
+sudo pacman -S fvm        # Manjaro/Arch
+
+# 2. Inside the repo — install the pinned SDK and set it up for the project
+cd frontend
+fvm install
+
+# 3. Run frontend tests
+fvm flutter test
+```
+
+All widget tests (e.g., test/home_screen_test.dart) must pass before merging any frontend changes.
+
+To generate Flutter documentation:
+
+```bash
+fvm dart doc --open
+```
+
+Output: frontend/doc/api (generated, ignored by Git).
 
 ## 🌿 Branch Naming
 
@@ -143,9 +176,10 @@ GitHub Release. Do not duplicate full commit lists in the root file.
    ```bash
    # Backend
    docker compose run --rm backend npm run test
+   cd backend && npm run check-format && npm run lint
 
    # Frontend
-   cd frontend && flutter test
+   cd frontend && fvm flutter test
    ```
 
 4. Open a Pull Request using the appropriate PR template — it should match the issue type.
@@ -156,8 +190,9 @@ GitHub Release. Do not duplicate full commit lists in the root file.
 
 A change is ready to merge when:
 
-- [ ] All backend and frontend tests pass.
+- [ ] All backend and frontend tests pass (frontend — via `fvm flutter test`).
 - [ ] New logic is covered by tests.
+- [ ] CI checks are green (format, lint, coverage, docs where applicable).
 - [ ] Public API contracts are unchanged (unless the change is explicitly a contract update).
 - [ ] Documentation is updated where relevant.
 - [ ] The PR description is complete and links the related issue.

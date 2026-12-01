@@ -60,9 +60,16 @@ notes.md
 /backend/coverage/
 /backend/.nyc_output/
 
+# JSDoc generated documentation
+docs/
+!docs/.keep
+
 # ==========================
 # Frontend (Flutter)
 # ==========================
+# FVM Version Cache
+/frontend/.fvm/
+
 /frontend/.metadata
 /frontend/android/
 /frontend/linux/
@@ -72,7 +79,7 @@ notes.md
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-**/doc/api/
+frontend/doc/
 **/ephemeral/
 **/Flutter.framework
 **/build/
