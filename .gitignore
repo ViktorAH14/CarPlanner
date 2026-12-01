@@ -79,7 +79,7 @@ docs/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-**/doc/api/
+frontend/doc/
 **/ephemeral/
 **/Flutter.framework
 **/build/

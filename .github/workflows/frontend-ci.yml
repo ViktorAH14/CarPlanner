@@ -43,3 +43,12 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      - name: Generate documentation
+        run: dart doc
+
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-docs
+          path: frontend/doc/api
