@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.2.0...backend-v0.3.0) (2026-12-01)
+
+
+### Features
+
+* **backend:** Add lint script for eslint.config.cjs ([39eba24](https://github.com/ViktorAH14/CarPlanner/commit/39eba24bb8a1f7170700b06a4d2f5421bd203ba4))
+
 ## [0.2.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.1.0...backend-v0.2.0) (2026-11-17)
 
 

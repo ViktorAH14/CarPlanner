@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/ViktorAH14/CarPlanner/compare/frontend-v0.2.0...frontend-v0.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **frontend:** Resolve analyzer warnings found by CI ([4bcaf98](https://github.com/ViktorAH14/CarPlanner/commit/4bcaf9866e1a43a095499869d907fc1815b1f3be))
+
 ## [0.2.0](https://github.com/ViktorAH14/CarPlanner/compare/frontend-v0.1.0...frontend-v0.2.0) (2026-11-17)
 
 
