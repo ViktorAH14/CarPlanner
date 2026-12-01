@@ -8,7 +8,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
 
-    await tester.pump;
+    tester.pump;
 
     // Checking the header
     expect(find.text('Plan your car expenses'), findsOneWidget);
