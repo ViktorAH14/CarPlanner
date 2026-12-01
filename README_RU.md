@@ -45,6 +45,7 @@ CarPlanner/
 │   │               └── home_screen.dart  # Главный экран: карточки статистики и действия
 │   ├── test/                             # Тесты Flutter (Flutter Test)
 │   │   └── home_screen_test.dart         # Виджет‑тесты для HomeScreen
+│   ├── .fvmrc                            # Зафиксированная версия Flutter SDK (единый источник истины для FVM и CI)
 │   ├── pubspec.yaml                      # Конфигурация Flutter‑проекта (версией управляет release‑please)
 │   └── pubspec.lock                      # Файл фиксации зависимостей
 ├── docker/
@@ -55,7 +56,8 @@ CarPlanner/
 │   ├── PULL_REQUEST_TEMPLATE/            # Шаблоны PR (базовый + типизированные варианты)
 │   └── workflows/
 │       ├── release.yml                   # Автоматизация релизов (release‑please)
-│       └── backend-ci.yml                # CI‑пайплайн для бэкенда (тесты, линтинг, покрытие)
+│       ├── backend-ci.yml                # CI‑пайплайн для бэкенда (тесты, линтинг, покрытие)
+│       └── frontend-ci.yml               # CI‑пайплайн для фронтенда (анализ, тесты, dart doc)
 ├── docker-compose.yml                    # Оркестрация контейнеров
 ├── .env.example                          # Шаблон переменных окружения
 ├── release-please-config.json            # Конфигурация release‑please (пер‑компонентные релизы)
@@ -83,13 +85,15 @@ CarPlanner/
 
 **Как сгенерировать документацию фронтенда**
 
+Версия Flutter SDK фиксируется через [FVM](https://fvm.app/) — она хранится в `frontend/.fvmrc`, и CI использует тот же файл. Запускайте все фронтенд-команды через FVM, чтобы ваш локальный SDK совпадал с пайплайном.
+
 Из каталога `frontend/` выполните:
 
 ```bash
-dart doc --open
+fvm dart doc --open
 ```
 
-Команда генерирует HTML-документацию в `CarPlanner/frontend/doc/api` и открывает её в браузере.
+Команда генерирует HTML-документацию в `CarPlanner/frontend/doc/api` (игнорируется Git) и открывает её в браузере.
 
 ---
 
@@ -144,11 +148,13 @@ docker compose run --rm backend npm run test
 
 ### 🧪 Тестирование фронтенда
 
+Фронтенд использует [FVM](https://fvm.app/) для фиксации версии Flutter SDK (см. `frontend/.fvmrc` — CI использует ту же версию).
+
 Чтобы запустить тесты Flutter для фронтенда:
 
 ```bash
 cd frontend
-flutter test
+fvm flutter test
 ```
 
 Все виджет-тесты (например, `test/home_screen_test.dart`) должны проходить перед мерджем любых изменений фронтенда.
@@ -225,6 +231,30 @@ npm run lint
 Поддержание этих проверок в «зелёном» состоянии обеспечивает стабильное качество кода и корректность артефактов документации.
 
 ---
+
+## 🛠 Артефакты CI и локальные проверки (фронтенд)
+
+Фронтенд-пайплайн (`.github/workflows/frontend-ci.yml`) запускается на каждый пуш и PR, затрагивающий `frontend/`: он читает версию SDK из `frontend/.fvmrc`, затем выполняет анализ кода, виджет-тесты и генерацию документации. Кэширование включено для Flutter SDK и pub-зависимостей, поэтому повторные прогоны проходят быстро.
+
+- **Документация API (dart doc).** Артефакт `frontend-docs` содержит сгенерированные HTML-документы в GitHub Actions.
+
+Чтобы сгенерировать локально из каталога frontend:
+
+```bash
+cd frontend
+fvm dart doc
+```
+
+Результат: frontend/doc/api/index.html.
+
+- **Статический анализ.** Пайплайн падает, если `flutter analyze` находит проблемы.
+
+Запустите локально из frontend:
+
+```bash
+cd frontend
+fvm flutter analyze
+```
 
 ## 📦 Версионирование и релизы
 
