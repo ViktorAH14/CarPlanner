@@ -61,7 +61,7 @@ notes.md
 /backend/.nyc_output/
 
 # JSDoc generated documentation
-docs/
+backend/docs/
 !docs/.keep
 
 # ==========================
