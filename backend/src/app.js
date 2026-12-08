@@ -12,6 +12,7 @@
 
 const express = require('express');
 const cors = require('cors');
+const { resolveError } = require('./shared/errors/errors');
 const authRoutes = require('./routes/auth.routes');
 
 /**
@@ -54,7 +55,8 @@ console.log(
 /**
  * Global Error Handler Middleware
  * Catches errors thrown by services, controllers, or other middlewares.
- * Formats standardized error codes into JSON responses.
+ * Resolves error codes through the shared registry (src/shared/errors/errors.js)
+ * and formats them into JSON responses.
  * Must be the last middleware in the chain.
  *
  * @param {Error} err - The error object thrown.
@@ -66,38 +68,11 @@ console.log(
 app.use((err, req, res, next) => {
   console.error('Global Error:', err);
 
-  // If the error has a specific code, use it
-  if (err.code) {
-    switch (err.code) {
-      case 'CONFLICT_EMAIL_EXISTS':
-        return res.status(409).json({
-          error: err.code,
-          message: 'A user with this email already exists',
-        });
-      case 'AUTH_INVALID_CREDENTIALS':
-        return res
-          .status(401)
-          .json({ error: err.code, message: 'Invalid email or password' });
-      case 'AUTH_MISSING_TOKEN':
-        return res
-          .status(401)
-          .json({ error: err.code, message: 'Access token is required' });
-      case 'AUTH_INVALID_TOKEN':
-        return res
-          .status(401)
-          .json({ error: err.code, message: 'Invalid or expired token' });
-      default:
-        // Fallback for unknown codes
-        return res
-          .status(500)
-          .json({ error: 'INTERNAL_SERVER_ERROR', message: err.message });
-    }
-  }
-
-  // Fallback for errors without codes
-  res
-    .status(500)
-    .json({ error: 'INTERNAL_SERVER_ERROR', message: 'Something went wrong' });
+  const resolved = resolveError(err);
+  return res.status(resolved.status).json({
+    error: resolved.code,
+    message: resolved.message,
+  });
 });
 
 /**
