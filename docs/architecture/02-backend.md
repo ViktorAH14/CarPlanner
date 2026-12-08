@@ -67,9 +67,14 @@ Rules (see ADR-0003 for rationale):
 
 - One feature = one folder: model, routes, controller, service, validation.
 - Tests are colocated: `features/<feature>/tests/` with a `fixtures/`
-  subfolder. No top-level `tests/` with spec files (a global Jest `setup.js`
-  is allowed and stays at the top level).
-- Unit vs. integration is distinguished by file naming.
+  subfolder. No top-level `tests/` with spec files. The global Jest
+  `setup.js` is the one allowed exception: it stays at
+  `backend/tests/setup.js` and is wired via `setupFilesAfterEnv` in
+  `jest.config.js` — so the top-level `tests/` folder may contain test
+  infrastructure only, never spec files.
+- Unit vs. integration is distinguished by file naming:
+  `*.unit.test.js` / `*.integration.test.js` (this convention is consumed
+  by #27, which runs integration tests against PostgreSQL in CI).
 - `shared/` is opt-in: a module moves there only when a second feature
   actually needs it.
 - Migrations live on the backend top level.
@@ -190,6 +195,8 @@ itself — see #24).
 - #27 reproduces this setup in the CI pipeline (Postgres service +
   test database), not a switch from mocks to a real DB — the real DB is
   already in use locally.
-- Current spec files (`auth.test.js`, `auth.middleware.test.js`,
-  `setup.js`) are reorganized per feature in #31; until then the top-level
-  `tests/` folder is the actual location.
+- Current spec files (`auth.test.js`, `auth.middleware.test.js`) are
+  reorganized per feature in #31 and renamed to the unit/integration
+  convention; until then the top-level `tests/` folder is their actual
+  location. The global `setup.js` is permanent at `backend/tests/setup.js`
+  and does not move as part of #31.
