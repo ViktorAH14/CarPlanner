@@ -8,7 +8,7 @@
 
 const express = require('express');
 const router = express.Router();
-const { authenticateToken } = require('../middleware/auth.middleware');
+const { authenticateToken } = require('../shared/middleware/auth.middleware');
 
 /**
  * GET /api/profile

@@ -2,7 +2,7 @@
  * Logger utility module for consistent logging across the application.
  * Provides a simple log function with timestamp formatting.
  *
- * @module utils/logger
+ * @module shared/utils/logger
  */
 
 /**
