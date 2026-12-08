@@ -3,10 +3,10 @@
  * Handles HTTP requests for authentication endpoints.
  * Maps routes to service layer logic and formats JSON responses with standardized error codes.
  *
- * @module controllers/auth.controller
+ * @module features/auth/auth.controller
  */
 
-const authService = require('../services/auth.service');
+const authService = require('./auth.service');
 
 /**
  * Handles user registration POST request.

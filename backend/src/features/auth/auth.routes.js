@@ -4,12 +4,12 @@
  *
  * This module sets up Express routes that delegate business logic to auth.controller.
  *
- * @module routes/auth.routes
+ * @module features/auth/auth.routes
  */
 
 const express = require('express');
 const router = express.Router();
-const authController = require('../controllers/auth.controller');
+const authController = require('./auth.controller');
 
 /**
  * POST /auth/register

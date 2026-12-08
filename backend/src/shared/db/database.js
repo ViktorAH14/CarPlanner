@@ -6,7 +6,7 @@
  * - 'test': Uses TEST_DATABASE_URL for isolated testing.
  * - Otherwise: Uses DATABASE_URL for development or production.
  *
- * @module config/database
+ * @module shared/db/database
  */
 
 const { Sequelize } = require('sequelize');
@@ -60,7 +60,7 @@ const sequelize = new Sequelize(dbUrl, {
 
 /**
  * Exports the configured Sequelize instance.
- * Import this module as: const { sequelize } = require('../config/database');
+ * Import this module as: const { sequelize } = require('../../shared/db/database');
  *
  * @type {{ sequelize: Sequelize }}
  */

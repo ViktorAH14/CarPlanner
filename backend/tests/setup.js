@@ -5,8 +5,8 @@
  * @module tests/setup
  */
 
-const { sequelize } = require('../src/config/database');
-const { log } = require('../src/utils/logger');
+const { sequelize } = require('../src/shared/db/database');
+const { log } = require('../src/shared/utils/logger');
 
 // Global setup for all tests
 beforeAll(async () => {

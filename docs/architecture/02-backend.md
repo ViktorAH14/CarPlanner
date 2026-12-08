@@ -23,21 +23,7 @@ The backend follows the feature-based layout (ADR-0003): all code for one
 feature lives in one folder, together with its tests. `shared/` holds only
 code used by two or more features.
 
-**Current layout** (layer-based, per README):
-
-```text
-backend/src/
-  config/          # database configuration
-  controllers/     # HTTP request handlers
-  middleware/      # JWT authentication middleware
-  models/          # Sequelize models
-  routes/          # API route definitions
-  services/        # business logic
-  utils/           # shared utilities (logger)
-backend/tests/     # auth.test.js, auth.middleware.test.js, setup.js
-```
-
-**Target layout:**
+**Layout:**
 
 ```text
 backend/
@@ -47,20 +33,24 @@ backend/
         auth.routes.js
         auth.controller.js
         auth.service.js
+        User.js
         tests/
-          auth.unit.test.js
           auth.integration.test.js
+          auth.middleware.integration.test.js
           fixtures/
+            auth-fixtures.js
     shared/
-      db/                      # Sequelize connection + config
+      db/                      # Sequelize connection
       middleware/              # JWT auth middleware, error handler
-      config/
-      utils/
-      errors/                  # ← NEW: error code registry
+      utils/                   # logger
+      errors/                  # error code registry
         errors.js              # { code: { status, message } }
+    routes/                    # app-level route wiring only
     app.js                     # express app assembly
     server.js                  # entry point
   migrations/                  # DB schema migrations (cross-feature)
+  tests/
+    setup.js                   # global Jest setup (the only file here)
 ```
 
 Rules (see ADR-0003 for rationale):
@@ -75,13 +65,15 @@ Rules (see ADR-0003 for rationale):
 - Unit vs. integration is distinguished by file naming:
   `*.unit.test.js` / `*.integration.test.js` (this convention is consumed
   by #27, which runs integration tests against PostgreSQL in CI).
+- Feature routes live inside their feature folders. The top-level
+  `routes/` holds app-level route wiring only — currently the
+  protected-routes demo; it is removed once real protected features exist.
 - `shared/` is opt-in: a module moves there only when a second feature
   actually needs it.
 - Migrations live on the backend top level.
 
-**Status:** the restructure is tracked in #31 (including the move of the
-error-code registry into `shared/errors/`). Fuel records (#24) will land
-directly in the new structure.
+**Status:** implemented in #31. Fuel records (#24) will land directly in
+this structure.
 
 ## Request flow
 
@@ -195,8 +187,7 @@ itself — see #24).
 - #27 reproduces this setup in the CI pipeline (Postgres service +
   test database), not a switch from mocks to a real DB — the real DB is
   already in use locally.
-- Current spec files (`auth.test.js`, `auth.middleware.test.js`) are
-  reorganized per feature in #31 and renamed to the unit/integration
-  convention; until then the top-level `tests/` folder is their actual
-  location. The global `setup.js` is permanent at `backend/tests/setup.js`
-  and does not move as part of #31.
+- Auth specs live in `src/features/auth/tests/` as
+  `auth.integration.test.js` and `auth.middleware.integration.test.js`
+  (moved and renamed in #31). The global `setup.js` stays at
+  `backend/tests/setup.js` and is wired via `setupFilesAfterEnv`.

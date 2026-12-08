@@ -4,7 +4,7 @@
  * Attaches decoded user payload to req.user for downstream controllers.
  * Uses standardized error codes for consistent API responses.
  *
- * @module middleware/auth.middleware
+ * @module shared/middleware/auth.middleware
  */
 
 const jwt = require('jsonwebtoken');

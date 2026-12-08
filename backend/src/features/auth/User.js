@@ -13,7 +13,7 @@
  */
 
 const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database').sequelize;
+const sequelize = require('../../shared/db/database').sequelize;
 const bcrypt = require('bcryptjs');
 
 /**

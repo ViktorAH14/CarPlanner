@@ -1,20 +1,20 @@
 const request = require('supertest');
-const app = require('../src/app');
+const app = require('../../../app');
+const {
+  validPassword,
+  buildRegisterPayload,
+} = require('./fixtures/auth-fixtures');
 
 describe('Auth API Tests', () => {
-  const validPassword = 'StrongPass123!';
   let registeredEmail;
 
   beforeAll(async () => {
     registeredEmail = `test_user_${Date.now()}@example.com`;
 
     // Register a user for login tests
-    await request(app).post('/api/auth/register').send({
-      email: registeredEmail,
-      password: validPassword,
-      firstName: 'Test',
-      lastName: 'User',
-    });
+    await request(app)
+      .post('/api/auth/register')
+      .send(buildRegisterPayload(registeredEmail));
   });
 
   describe('Registration Tests', () => {
@@ -31,20 +31,25 @@ describe('Auth API Tests', () => {
       const duplicateEmail = `dup_test_${Date.now()}@example.com`;
 
       // First registration
-      await request(app).post('/api/auth/register').send({
-        email: duplicateEmail,
-        password: validPassword,
-        firstName: 'Dup',
-        lastName: 'User',
-      });
+      await request(app)
+        .post('/api/auth/register')
+        .send(
+          buildRegisterPayload(duplicateEmail, {
+            firstName: 'Dup',
+            lastName: 'User',
+          })
+        );
 
       // Second registration attempt
-      const res = await request(app).post('/api/auth/register').send({
-        email: duplicateEmail,
-        password: 'AnotherPass',
-        firstName: 'Other',
-        lastName: 'Name',
-      });
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send(
+          buildRegisterPayload(duplicateEmail, {
+            password: 'AnotherPass',
+            firstName: 'Other',
+            lastName: 'Name',
+          })
+        );
 
       expect(res.statusCode).toBe(409);
       expect(res.body.error).toBe('CONFLICT_EMAIL_EXISTS');
@@ -52,12 +57,9 @@ describe('Auth API Tests', () => {
 
     it('should successfully register a new user (201)', async () => {
       const newEmail = `new_user_${Date.now()}@example.com`;
-      const res = await request(app).post('/api/auth/register').send({
-        email: newEmail,
-        password: validPassword,
-        firstName: 'New',
-        lastName: 'User',
-      });
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send(buildRegisterPayload(newEmail, { firstName: 'New' }));
 
       expect(res.statusCode).toBe(201);
       expect(res.body.data.email).toBe(newEmail);
@@ -67,10 +69,9 @@ describe('Auth API Tests', () => {
 
   describe('Login Tests', () => {
     it('should successfully login and return JWT token (200)', async () => {
-      const res = await request(app).post('/api/auth/login').send({
-        email: registeredEmail,
-        password: validPassword,
-      });
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ email: registeredEmail, password: validPassword });
 
       expect(res.statusCode).toBe(200);
       expect(res.body.data).toBeDefined();
@@ -86,20 +87,18 @@ describe('Auth API Tests', () => {
     });
 
     it('should return 401 for incorrect password', async () => {
-      const res = await request(app).post('/api/auth/login').send({
-        email: registeredEmail,
-        password: 'wrong_password_123',
-      });
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ email: registeredEmail, password: 'wrong_password_123' });
 
       expect(res.statusCode).toBe(401);
       expect(res.body.error).toBe('AUTH_INVALID_CREDENTIALS');
     });
 
     it('should return 401 for non-existent email', async () => {
-      const res = await request(app).post('/api/auth/login').send({
-        email: 'nonexistent_user@fake.com',
-        password: validPassword,
-      });
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'nonexistent_user@fake.com', password: validPassword });
 
       expect(res.statusCode).toBe(401);
       expect(res.body.error).toBe('AUTH_INVALID_CREDENTIALS');
