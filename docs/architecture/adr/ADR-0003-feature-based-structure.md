@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (2026-12-06); implementation tracked in #31
+accepted (2026-12-06); implemented in #31
 
 ## Context
 

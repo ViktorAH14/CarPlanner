@@ -37,8 +37,9 @@ flowchart LR
 **Status note:** the diagram shows the _target_ architecture. The client is
 currently a static HomeScreen stub — no local database, no Riverpod, no sync
 (see [01-frontend.md](01-frontend.md) and [03-sync.md](03-sync.md)). The backend has a working auth flow
-(register + login, JWT issuance, error-code contract); the error-code
-registry in `shared/errors/` and the data layer are planned (#31, #24).
+(register + login, JWT issuance, error-code contract) and follows the
+feature-based layout with the error-code registry in `shared/errors/`
+(#31); the data layer is planned (#24).
 
 ## Core architectural principles
 
@@ -50,12 +51,10 @@ registry in `shared/errors/` and the data layer are planned (#31, #24).
    chosen for control and simplicity of our scale. See ADR-0001.
 3. **Per-component releases.** Frontend and backend version and release
    independently (release-please, path-scoped). See ADR-0002.
-4. **Feature-based code structure (target).** Backend code lives under
+4. **Feature-based code structure.** Backend code lives under
    `src/features/<feature>/` with colocated `tests/`; `shared/` holds only
    cross-feature code (including a central error-code registry in
    `shared/errors/`). See ADR-0003 and [02-backend.md](02-backend.md).
-   The current layout is still layer-based; the restructure is tracked
-   in #31.
 5. **Business logic on the server.** All calculations (fuel consumption,
    reminder status) are computed server-side; the client renders results.
 6. **English as the project language.** Code, comments, docs, commits and
@@ -80,12 +79,12 @@ as given, not propose them again:
 
 ## Components and responsibilities
 
-| Component  | Tech                   | Responsibility                                                                   | Status        |
-| ---------- | ---------------------- | -------------------------------------------------------------------------------- | ------------- |
-| Client app | Flutter                | static UI stub (HomeScreen); planned: Riverpod state, Drift storage, sync client | stub          |
-| API        | Node.js + Express      | auth (implemented), business logic, CRUD, statistics                             | partial       |
-| Database   | PostgreSQL (Sequelize) | persistent server-side storage, migrations                                       | planned (#24) |
-| Sync layer | custom (ADR-0001)      | UI → Drift → SyncService → API                                                   | planned       |
+| Component  | Tech                   | Responsibility                                                                   | Status                       |
+| ---------- | ---------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
+| Client app | Flutter                | static UI stub (HomeScreen); planned: Riverpod state, Drift storage, sync client | stub                         |
+| API        | Node.js + Express      | auth (implemented), business logic, CRUD, statistics                             | partial (feature-based, #31) |
+| Database   | PostgreSQL (Sequelize) | persistent server-side storage, migrations                                       | planned (#24)                |
+| Sync layer | custom (ADR-0001)      | UI → Drift → SyncService → API                                                   | planned                      |
 
 ## Feature roadmap (map of issues)
 
