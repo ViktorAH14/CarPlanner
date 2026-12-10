@@ -11,7 +11,12 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{js,cjs,mjs}\"",
     "check-format": "prettier --check \"src/**/*.{js,cjs,mjs}\"",
-    "generate:docs": "jsdoc -c jsdoc.json"
+    "generate:docs": "jsdoc -c jsdoc.json",
+    "migrate": "sequelize-cli db:migrate",
+    "migrate:status": "sequelize-cli db:migrate:status",
+    "migrate:undo": "sequelize-cli db:migrate:undo",
+    "migrate:undo:all": "sequelize-cli db:migrate:undo:all"
+
   },
   "keywords": [
     "nodejs",
@@ -42,6 +47,7 @@
     "jsdoc": "^4.0.5",
     "nodemon": "^3.1.14",
     "prettier": "^3.8.4",
+    "sequelize-cli": "^6.6.5",
     "supertest": "^7.2.2",
     "ts-node": "^10.9.2"
   }
