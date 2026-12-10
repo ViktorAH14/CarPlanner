@@ -1,5 +1,7 @@
 const request = require('supertest');
 const app = require('../../../app');
+const { sequelize } = require('../../../shared/db/database');
+const User = require('../User');
 const {
   validPassword,
   buildRegisterPayload,
@@ -8,13 +10,26 @@ const {
 describe('Auth API Tests', () => {
   let registeredEmail;
 
+  /**
+   * Emails created by this suite. With migrations as the schema source
+   * (no more sync force:true), the test DB persists between runs —
+   * the suite cleans up its own users in afterAll.
+   */
+  const createdEmails = [];
+
   beforeAll(async () => {
     registeredEmail = `test_user_${Date.now()}@example.com`;
+    createdEmails.push(registeredEmail);
 
     // Register a user for login tests
     await request(app)
       .post('/api/auth/register')
       .send(buildRegisterPayload(registeredEmail));
+  });
+
+  afterAll(async () => {
+    await User.destroy({ where: { email: createdEmails } });
+    await sequelize.close(); // fixes the "Jest did not exit" hang
   });
 
   describe('Registration Tests', () => {
@@ -29,6 +44,7 @@ describe('Auth API Tests', () => {
 
     it('should return 409 if user with the same email already exists', async () => {
       const duplicateEmail = `dup_test_${Date.now()}@example.com`;
+      createdEmails.push(duplicateEmail);
 
       // First registration
       await request(app)
@@ -57,6 +73,7 @@ describe('Auth API Tests', () => {
 
     it('should successfully register a new user (201)', async () => {
       const newEmail = `new_user_${Date.now()}@example.com`;
+      createdEmails.push(newEmail);
       const res = await request(app)
         .post('/api/auth/register')
         .send(buildRegisterPayload(newEmail, { firstName: 'New' }));

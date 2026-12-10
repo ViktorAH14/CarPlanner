@@ -12,7 +12,7 @@
 
 const express = require('express');
 const cors = require('cors');
-const { resolveError } = require('./shared/errors/errors');
+const { resolveError, createError } = require('./shared/errors/errors');
 const authRoutes = require('./features/auth/auth.routes');
 
 /**
@@ -63,12 +63,23 @@ app.use('/api/protected', protectedRoutes);
  *
  * @param {Error} err - The error object thrown.
  * @param {Request} req - Express request object.
- * @param {Response} res - Express response object.
+ * @param {Response} res - Express request object.
  * @param {NextFunction} next - Next function (not used here).
  * @returns {void}
  */
 app.use((err, req, res, next) => {
   console.error('Global Error:', err);
+
+  // Malformed JSON: express.json() rejects it with a SyntaxError carrying
+  // type = 'entity.parse.failed' — a client mistake, mapped to 400 with
+  // a registry code instead of a generic 500.
+  if (err && err.type === 'entity.parse.failed') {
+    const resolved = resolveError(createError('VALIDATION_BODY_MALFORMED'));
+    return res.status(resolved.status).json({
+      error: resolved.code,
+      message: resolved.message,
+    });
+  }
 
   const resolved = resolveError(err);
   return res.status(resolved.status).json({

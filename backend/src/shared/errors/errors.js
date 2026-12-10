@@ -72,6 +72,12 @@ const ERRORS = {
     status: 400,
     message: 'At least one updatable field is required',
   },
+
+  // Malformed JSON body: client mistake, not a server failure
+  VALIDATION_BODY_MALFORMED: {
+    status: 400,
+    message: 'Request body is not valid JSON',
+  },
 };
 
 const INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR';
