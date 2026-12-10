@@ -30,9 +30,70 @@ const ERRORS = {
     status: 401,
     message: 'Invalid or expired token',
   },
+
+  // Fuel records feature (issue #24), naming pattern VALIDATION_<FIELD>_<REASON>
+  FUEL_RECORD_NOT_FOUND: {
+    status: 404,
+    message: 'Fuel record not found',
+  },
+  VALIDATION_VOLUME_REQUIRED: {
+    status: 400,
+    message: 'volume is required',
+  },
+  VALIDATION_VOLUME_POSITIVE: {
+    status: 400,
+    message: 'volume must be a number greater than 0',
+  },
+  VALIDATION_ODOMETER_REQUIRED: {
+    status: 400,
+    message: 'odometer is required',
+  },
+  VALIDATION_ODOMETER_INVALID: {
+    status: 400,
+    message: 'odometer must be an integer greater than or equal to 0',
+  },
+  VALIDATION_PRICE_REQUIRED: {
+    status: 400,
+    message: 'price is required',
+  },
+  VALIDATION_PRICE_NEGATIVE: {
+    status: 400,
+    message: 'price must be a number greater than or equal to 0',
+  },
+  VALIDATION_DATE_INVALID: {
+    status: 400,
+    message: 'date must be a valid ISO date (YYYY-MM-DD)',
+  },
+  VALIDATION_FULLTANK_INVALID: {
+    status: 400,
+    message: 'fullTank must be a boolean',
+  },
+  VALIDATION_BODY_EMPTY: {
+    status: 400,
+    message: 'At least one updatable field is required',
+  },
 };
 
 const INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR';
+
+/**
+ * Builds an error carrying a registry code. The message always comes from
+ * the registry unless explicitly overridden; an unknown code is a
+ * programming error and fails loudly instead of leaking a wrong status.
+ *
+ * @param {string} code - key of ERRORS
+ * @param {{message?: string}} [details] - optional message override
+ * @returns {Error}
+ */
+function createError(code, details = {}) {
+  const def = ERRORS[code];
+  if (!def) {
+    throw new Error(`Unknown error code: ${code}`);
+  }
+  const err = new Error(details.message || def.message);
+  err.code = code;
+  return err;
+}
 
 /**
  * Resolve an error to its HTTP status and message via the registry.
@@ -61,4 +122,4 @@ function resolveError(err) {
   };
 }
 
-module.exports = { ERRORS, resolveError };
+module.exports = { ERRORS, resolveError, createError };

@@ -2,18 +2,20 @@
  * FuelRecord Model
  * Defines the structure of the fuel_records table in PostgreSQL.
  * A fuel record represents a single refueling event of the user's car.
+ * Schema follows the fuel-records API contract (issue #24).
  *
  * @typedef {Object} FuelRecordAttributes
- * @property {number} id - Unique identifier for the record.
+ * @property {string} id - UUID v4 primary key, server-generated.
  * @property {number} userId - Owner of the record (FK to users.id).
+ * @property {string|null} carId - Optional car reference; no FK yet (D4).
  * @property {string} date - Refueling date (DATEONLY, 'YYYY-MM-DD').
- * @property {number} odometerKm - Odometer reading in km at the time of refueling.
- * @property {number} volumeLiters - Amount of fuel in liters.
- * @property {number} pricePerLiter - Price per liter in rubles.
- * @property {number} totalCost - Total cost of the refueling in rubles.
+ * @property {number} volume - Fuel volume in liters.
+ * @property {number} odometer - Odometer reading in km.
+ * @property {number} price - Total price for the volume in rubles.
  * @property {boolean} fullTank - Whether the tank was filled completely.
  * @property {Date} createdAt - Timestamp of record creation.
  * @property {Date} updatedAt - Timestamp of last update.
+ * @property {Date|null} deletedAt - Soft delete timestamp; never serialized.
  */
 
 const { DataTypes } = require('sequelize');
@@ -22,34 +24,41 @@ const sequelize = require('../../shared/db/database').sequelize;
 /**
  * Defines the FuelRecord model in Sequelize.
  * Column names live in snake_case (underscored: true), matching the
- * migration and the users table convention.
+ * migration and the users table convention. paranoid: true enables the
+ * soft-delete semantics of the contract: deleted rows are excluded from
+ * all reads automatically.
  *
  * @type {Model}
  */
 const FuelRecord = sequelize.define(
   'FuelRecord',
   {
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      defaultValue: DataTypes.UUIDV4,
+    },
     userId: {
       type: DataTypes.INTEGER,
       allowNull: false,
+    },
+    carId: {
+      type: DataTypes.UUID,
+      allowNull: true,
     },
     date: {
       type: DataTypes.DATEONLY,
       allowNull: false,
     },
-    odometerKm: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    volumeLiters: {
+    volume: {
       type: DataTypes.DECIMAL(8, 2),
       allowNull: false,
     },
-    pricePerLiter: {
-      type: DataTypes.DECIMAL(10, 2),
+    odometer: {
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
-    totalCost: {
+    price: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
     },
@@ -62,13 +71,13 @@ const FuelRecord = sequelize.define(
   {
     tableName: 'fuel_records', // Explicit table name in the database
     timestamps: true, // Adds createdAt and updatedAt columns
-    underscored: true, // snake_case columns: user_id, volume_liters, created_at...
+    underscored: true, // snake_case columns: user_id, car_id, full_tank, deleted_at...
+    paranoid: true, // Soft delete: destroyed records get deleted_at and vanish from reads
 
     indexes: [
-      // List & filter queries: all records of a user sorted by date.
+      // List & filter queries: user's records by date.
       { fields: ['user_id', 'date'], name: 'fuel_records_user_id_date_idx' },
-      // Sort by recently updated (not part of the first feature contract,
-      // but kept in sync with the migration).
+      // Future sync-layer pagination by updatedAt.
       {
         fields: ['user_id', 'updated_at'],
         name: 'fuel_records_user_id_updated_at_idx',

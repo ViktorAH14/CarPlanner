@@ -44,13 +44,15 @@ app.use(express.json());
  */
 app.use('/api/auth', authRoutes);
 
+/**
+ * Mounts the fuel-records routes under the '/api/fuel-records' prefix.
+ * All routes are JWT-protected at the router level (issue #24).
+ */
+const fuelRecordRoutes = require('./features/fuel-records/fuel-record.routes');
+app.use('/api/fuel-records', fuelRecordRoutes);
+
 const protectedRoutes = require('./routes/protected.routes');
 app.use('/api/protected', protectedRoutes);
-
-// Log server startup status
-console.log(
-  '✅ Server started. Routes mounted. DB check skipped (will happen on first request).'
-);
 
 /**
  * Global Error Handler Middleware
@@ -74,6 +76,11 @@ app.use((err, req, res, next) => {
     message: resolved.message,
   });
 });
+
+// Log server startup status
+console.log(
+  '✅ Server started. Routes mounted. DB check skipped (will happen on first request).'
+);
 
 /**
  * Exports the configured Express application instance.
