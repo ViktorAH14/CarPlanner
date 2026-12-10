@@ -49,6 +49,7 @@ const User = sequelize.define(
   {
     tableName: 'users', // Explicit table name in the database
     timestamps: true, // Automatically adds createdAt and updatedAt columns
+    underscored: true, // snake_case columns: password_hash, first_name, created_at...
   }
 );
 
