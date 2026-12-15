@@ -72,8 +72,8 @@ Rules (see ADR-0003 for rationale):
   actually needs it.
 - Migrations live on the backend top level.
 
-**Status:** implemented in #31. Fuel records (#24) will land directly in
-this structure.
+**Status:** implemented in #31. Fuel records (#24) landed in this
+structure.
 
 ## Request flow
 
@@ -131,13 +131,19 @@ Errors are returned as flat JSON:
 
 ### Error codes (as implemented & planned)
 
-| Code                          | HTTP | Meaning                                              | Status        |
-| ----------------------------- | ---- | ---------------------------------------------------- | ------------- |
-| `CONFLICT_EMAIL_EXISTS`       | 409  | registration/login with an email that already exists | implemented   |
-| `AUTH_INVALID_CREDENTIALS`    | 401  | wrong email or password                              | implemented   |
-| `AUTH_MISSING_TOKEN`          | 401  | protected route called without an access token       | implemented   |
-| `AUTH_INVALID_TOKEN`          | 401  | token is invalid or expired                          | implemented   |
-| _(validation code, name TBD)_ | 400  | request is missing required fields                   | planned (#24) |
+| Code                        | HTTP | Meaning                                              | Status      |
+| --------------------------- | ---- | ---------------------------------------------------- | ----------- |
+| `CONFLICT_EMAIL_EXISTS`     | 409  | registration/login with an email that already exists | implemented |
+| `AUTH_INVALID_CREDENTIALS`  | 401  | wrong email or password                              | implemented |
+| `AUTH_MISSING_TOKEN`        | 401  | protected route called without an access token       | implemented |
+| `AUTH_INVALID_TOKEN`        | 401  | token is invalid or expired                          | implemented |
+| `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON                       | implemented |
+| `VALIDATION_BODY_EMPTY`     | 400  | update with no updatable fields                      | implemented |
+
+Feature-specific validation codes (fuel records: `VALIDATION_VOLUME_*`,
+`VALIDATION_ODOMETER_*`, `VALIDATION_PRICE_*`, `VALIDATION_DATE_INVALID`,
+`VALIDATION_FULLTANK_INVALID`, `FUEL_RECORD_NOT_FOUND`) are listed in the
+[API contract](../api/fuel-records.md).
 
 All codes live in `src/shared/errors/errors.js`. The global error handler
 uses this registry; no feature-specific switch logic remains in `app.js`.
@@ -166,7 +172,7 @@ deliberately planned; new tables follow the conventions above.
 | Auth         | `POST /api/auth/register` (creates user)                 | implemented                                                       |
 | Auth         | `POST /api/auth/login` (issues JWT)                      | implemented                                                       |
 | Protected    | `GET /api/protected/profile`, `POST /api/protected/data` | implemented — _example routes, will be replaced by real features_ |
-| Fuel records | CRUD under `/api/fuel-records`                           | planned (#24)                                                     |
+| Fuel records | CRUD under `/api/fuel-records`                           | implemented (#24)                                                 |
 | Fuel stats   | `GET /api/fuel-stats/consumption` (L/100km)              | planned (#25)                                                     |
 | Sync         | delta endpoints for SyncService                          | planned (03-sync.md)                                              |
 

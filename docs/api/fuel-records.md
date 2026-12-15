@@ -1,9 +1,10 @@
 # Fuel records — API contract
 
-> **Status:** draft (issue #24). This contract is written before the
-> implementation; the code must match it.
-> Related docs: [../02-backend.md](../02-backend.md) — response/error
-> contract, [../03-sync.md](../03-sync.md) — sync-ready schema.
+> **Status:** implemented (issue #24). This document describes the API
+> as implemented; changes to behavior must be reflected here in the same
+> commit.
+> Related docs: [../02-backend.md](../architecture/02-backend.md) — response/error
+> contract, [../03-sync.md](../architecture/03-sync.md) — sync-ready schema.
 
 ## Data model
 
@@ -17,11 +18,14 @@ A fuel record represents one refueling event.
 | `date`      | date (UTC)          | required, default: now                       | date of the refueling, not of the call         |
 | `volume`    | decimal(8,2)        | required, > 0                                | liters                                         |
 | `odometer`  | integer             | required, >= 0                               | km at the moment of refueling                  |
-| `price`     | decimal(10,2)       | required, >= 0                               | total price for the volume                     |
+| `price`     | decimal(10,2)       | required, >= 0                               | total price for the volume (not per liter)     |
 | `fullTank`  | boolean             | required, default: false                     | true marks a fill-to-full event; needed by #25 |
 | `createdAt` | timestamp (UTC)     | server-generated                             |                                                |
 | `updatedAt` | timestamp (UTC)     | server-generated                             | used by the future sync                        |
 | `deletedAt` | timestamp, nullable | set by DELETE only                           | soft delete; never returned to clients         |
+
+Indexes: `(user_id, date)` for list queries, `(user_id, updated_at)`
+for future sync pagination.
 
 ## Endpoints
 
@@ -66,6 +70,9 @@ Request:
 }
 ```
 
+A request body that is not valid JSON returns 400
+`VALIDATION_BODY_MALFORMED` (handled globally, see 02-backend.md).
+
 ### GET /api/fuel-records
 
 List of the user's records, soft-deleted ones excluded. Sorted by
@@ -91,12 +98,15 @@ defaults.
 200 OK with `data.fuelRecord`, or 404 with `FUEL_RECORD_NOT_FOUND`
 (also returned for another user's record — no existence leak).
 
-### PUT /api/fuel-records/:id
+### PATCH (or PUT) /api/fuel-records/:id
 
 Partial update: every field except `id`, `userId` and `carId` is
 optional; at least one field must be present. `updatedAt` is bumped.
+`PATCH` is the primary method (per issue #24); `PUT` is accepted as a
+synonym with identical semantics and hits the same handler.
 Missing record -> 404 `FUEL_RECORD_NOT_FOUND`. Validation errors are
-the same codes as on create.
+the same codes as on create; an empty body (only non-updatable fields)
+returns 400 `VALIDATION_BODY_EMPTY`.
 
 200 OK with the updated `data.fuelRecord`.
 
@@ -120,7 +130,7 @@ returns 404 `FUEL_RECORD_NOT_FOUND`.
 
 ## Error codes
 
-New codes, registered in `src/shared/errors/errors.js`:
+Feature codes, registered in `src/shared/errors/errors.js`:
 
 | Code                           | HTTP | Meaning                            |
 | ------------------------------ | ---- | ---------------------------------- |
@@ -133,14 +143,23 @@ New codes, registered in `src/shared/errors/errors.js`:
 | `VALIDATION_PRICE_NEGATIVE`    | 400  | `price` must be >= 0               |
 | `VALIDATION_DATE_INVALID`      | 400  | `date` is not a valid ISO date     |
 | `VALIDATION_FULLTANK_INVALID`  | 400  | `fullTank` must be a boolean       |
-| `VALIDATION_BODY_EMPTY`        | 400  | PUT with no updatable fields       |
+| `VALIDATION_BODY_EMPTY`        | 400  | update with no updatable fields    |
+
+App-level codes, also in the registry:
+
+| Code                        | HTTP | Meaning                        |
+| --------------------------- | ---- | ------------------------------ |
+| `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON |
 
 Validation naming pattern (also applies to future features):
 `VALIDATION_<FIELD>_<REASON>`.
 
 ## Decisions
 
-- **D1. UUID in JSON is a string.** No binary/hex serialization.
+- **D1. UUID in JSON is a string.** No binary/hex serialization. IDs are
+  generated server-side today; the sync layer (#23) will additionally
+  accept client-provided ids on POST for offline-created records —
+  tracked with the sync follow-up, not here.
 - **D2. Soft delete is invisible on reads.** `deletedAt` is never in
   responses; deleted records are excluded from lists and lookups.
 - **D3. Pagination is offset/limit.** Cursor pagination (by
