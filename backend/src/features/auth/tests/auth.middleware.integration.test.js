@@ -1,5 +1,6 @@
 const request = require('supertest');
 const app = require('../../../app');
+const { sequelize } = require('../../../shared/db/database');
 
 describe('Auth Middleware & Protected Routes', () => {
   let validToken;
@@ -11,6 +12,12 @@ describe('Auth Middleware & Protected Routes', () => {
     // We use the same secret that jest runs with
     const jwt = require('jsonwebtoken');
     validToken = jwt.sign(userPayload, secret, { expiresIn: '1h' });
+  });
+
+  afterAll(async () => {
+    // This suite does not touch the DB, but importing app.js pulls in the
+    // database module whose connection pool keeps Jest alive — close it.
+    await sequelize.close();
   });
 
   describe('Protected Route: /api/protected/profile', () => {

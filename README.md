@@ -26,14 +26,19 @@ This is a monorepo organized as follows:
 CarPlanner/
 ├── backend/                              # Backend source code (Node.js, Express, Sequelize)
 │   ├── src/
-│   │   ├── config/                       # Database configuration
-│   │   ├── controllers/                  # HTTP request handlers
-│   │   ├── middleware/                   # JWT authentication middleware
-│   │   ├── models/                       # Sequelize models
-│   │   ├── routes/                      # API route definitions
-│   │   ├── services/                    # Business logic
-│   │   └── utils/                        # Shared utilities (logger)
-│   ├── tests/                            # API tests (Jest + Supertest)
+│   │   ├── features/                     # One folder per feature (ADR-0003)
+│   │   │   ├── auth/                     # Auth feature (model, routes, service, tests)
+│   │   │   └── fuel-records/             # Fuel records feature (#24)
+│   │   ├── shared/                       # Code used by 2+ features
+│   │   │   ├── db/                       # Sequelize connection
+│   │   │   ├── errors/                   # Error code registry (errors.js)
+│   │   │   ├── middleware/               # JWT auth middleware, error handler
+│   │   │   └── utils/                    # Logger
+│   │   ├── routes/                       # App-level route wiring only
+│   │   ├── app.js                        # Express app assembly
+│   │   └── server.js                     # Entry point
+│   ├── migrations/                       # DB schema migrations
+│   ├── tests/                            # Global Jest setup only
 │   └── package.json                      # Backend manifest (version managed by release-please)
 ├── frontend/                             # Frontend source code (Flutter)
 │   ├── lib/                              # Flutter packages
@@ -41,32 +46,33 @@ CarPlanner/
 │   │   ├── app.dart                      # Root widget and app configuration
 │   │   └── features/
 │   │       └── home/
-│   │           └── presentation/         # Home feature UI layer
+│   │           └── presentation/
 │   │               └── home_screen.dart  # Main dashboard with stats cards and actions
-│   ├── test/                             # Flutter tests (Flutter Test)
+│   ├── test/
 │   │   └── home_screen_test.dart         # Widget tests for HomeScreen
-│   ├── .fvmrc                            # Pinned Flutter SDK version (source of truth for FVM and CI)
+│   ├── .fvmrc                            # Pinned Flutter SDK version
 │   ├── pubspec.yaml                      # Flutter project configuration (version managed by release-please)
 │   └── pubspec.lock                      # Dependency lock file
+├── docs/                                 # Project documentation (00-overview, 02-backend, 03-sync, ADRs, API contracts)
 ├── docker/
 │   └── postgres/
 │       └── init-test-db.sql              # Creates carplanner_test_db on first DB init
 ├── .github/
-│   ├── ISSUE_TEMPLATE/                   # Issue templates (bug, feature, task, test, security, docs, performance)
-│   ├── PULL_REQUEST_TEMPLATE/            # PR templates (default + typed variants)
+│   ├── ISSUE_TEMPLATE/
+│   ├── PULL_REQUEST_TEMPLATE/
 │   └── workflows/
-│       ├── release.yml                   # Release automation (release-please)
-│       ├── backend-ci.yml                # CI pipeline for backend (tests, lint, coverage)
-│       └── frontend-ci.yml               # CI pipeline for frontend (analyze, tests, dart doc)
-├── docker-compose.yml                    # Container orchestration
-├── .env.example                          # Environment variables template
-├── release-please-config.json            # Release-please configuration (per-component releases)
-├── .release-please-manifest.json          # Last released version of each component
-├── CHANGELOG.md                           # Hand-written release summary (root)
-├── CONTRIBUTING.md                       # Contribution guide
-├── README.md                             # This documentation (English)
-├── README_RU.md                           # Documentation in Russian
-└── LICENSE                               # MIT License
+│       ├── release.yml
+│       ├── backend-ci.yml
+│       └── frontend-ci.yml
+├── docker-compose.yml
+├── .env.example
+├── release-please-config.json
+├── .release-please-manifest.json
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── README.md
+├── README_RU.md
+└── LICENSE
 ```
 
 ---
@@ -163,7 +169,11 @@ All widget tests (e.g., `test/home_screen_test.dart`) must pass before merging a
 
 ## 📡 API Documentation (Current Status)
 
-The authentication module is fully implemented and tested. Login returns a signed JWT token. Protected routes require a valid `Authorization: Bearer <token>` header.
+Auth and fuel-records modules are implemented and tested. All responses
+wrap payloads in `data`; errors use a flat shape
+(`{ "error": "<CODE>", "message": "..." }`) with a central error-code
+registry. Full contract per feature lives in `docs/` (see
+`docs/features/fuel-records.md` and `docs/02-backend.md`).
 
 ### Public Endpoints
 
@@ -185,10 +195,23 @@ The authentication module is fully implemented and tested. Login returns a signe
 
 ### Protected Endpoints
 
-| Method | Endpoint                 | Description                 | Success | Errors                              |
-| ------ | ------------------------ | --------------------------- | ------- | ----------------------------------- |
-| GET    | `/api/protected/profile` | Return user from token      | 200 OK  | 401 (missing/invalid/expired token) |
-| POST   | `/api/protected/data`    | Example authenticated write | 200 OK  | 401 (missing/invalid/expired token) |
+All protected routes require a valid `Authorization: Bearer <token>`
+header; a missing, invalid or expired token returns 401.
+
+| Method      | Endpoint                 | Description                             | Success | Errors                              |
+| ----------- | ------------------------ | --------------------------------------- | ------- | ----------------------------------- |
+| GET         | `/api/protected/profile` | Return user from token                  | 200 OK  | 401 (missing/invalid/expired token) |
+| POST        | `/api/protected/data`    | Example authenticated write             | 200 OK  | 401 (missing/invalid/expired token) |
+| POST        | `/api/fuel-records`      | Create a fuel record                    | 201     | 400 (validation codes)              |
+| GET         | `/api/fuel-records`      | List own records (`limit`, `offset`)    | 200     | —                                   |
+| GET         | `/api/fuel-records/:id`  | Single record                           | 200     | 404 (`FUEL_RECORD_NOT_FOUND`)       |
+| PATCH / PUT | `/api/fuel-records/:id`  | Partial update (both methods identical) | 200     | 400, 404                            |
+| DELETE      | `/api/fuel-records/:id`  | Soft delete                             | 200     | 404 (on repeat delete)              |
+
+`/api/protected/*` are documentation examples exercising the JWT
+middleware — treat them as placeholders, not as a stable contract.
+Fuel-records validation and error codes are listed in the
+[fuel-records API contract](docs/api/fuel-records.md).
 
 ---
 

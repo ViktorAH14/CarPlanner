@@ -1,0 +1,18 @@
+'use strict';
+
+/**
+ * Sequelize CLI path configuration.
+ * The project keeps models inside feature folders (see docs/architecture/
+ * 02-backend.md), so models-path is intentionally NOT set: migrations work
+ * with queryInterface directly and never import feature models.
+ *
+ * @module .sequelizerc
+ */
+
+const path = require('path');
+
+module.exports = {
+  config: path.resolve('config', 'database.js'),
+  'migrations-path': path.resolve('migrations'),
+  'seeders-path': path.resolve('seeders'),
+};

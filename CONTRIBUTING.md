@@ -16,6 +16,8 @@ system-wide `flutter` package, so your version matches `.fvmrc` and CI.
 
 ### Backend
 
+Backend code structure follows [ADR-0003](docs/architecture/adr/ADR-0003-feature-based-structure.md), see [02-backend.md](docs/architecture/02-backend.md)
+
 ```bash
 # 1. Configure environment
 cp .env.example .env
@@ -91,6 +93,9 @@ We follow the [Conventional Commits](https://www.conventionalcommits.org/) style
 ```
 
 **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
+The scope is usually the component (`backend`, `frontend`, `readme`), but an
+issue number is also an accepted scope (e.g. `feat(#24): ...`) — use it when
+the change is tied to a single issue rather than a component.
 
 **Examples:**
 
@@ -205,7 +210,8 @@ Use the **Bug Report** issue template and include:
 - Expected vs. actual behavior.
 - Environment (OS, browser, app version).
 
-For security vulnerabilities, do **not** open a public issue — see the Security Notice in the issue templates and contact the maintainer directly.
+For security vulnerabilities, do **not** open a public issue. Instead, report
+them privately via [GitHub Security Advisories](https://github.com/ViktorAH14/CarPlanner/security/advisories/new) or by email at <ermolovva@gmail.com> (PGP key available on request).
 
 ## 📄 License
 
