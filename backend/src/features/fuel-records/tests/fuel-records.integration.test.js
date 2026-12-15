@@ -268,4 +268,69 @@ describe('Fuel records API', () => {
     expect(again.status).toBe(404);
     expect(again.body.error).toBe('FUEL_RECORD_NOT_FOUND');
   });
+
+  test('rejects a payload without odometer', async () => {
+    const { token } = await makeUser();
+    const body = payload();
+    delete body.odometer;
+    const res = await request(app)
+      .post('/api/fuel-records')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('VALIDATION_ODOMETER_REQUIRED');
+  });
+
+  test('rejects a payload without price', async () => {
+    const { token } = await makeUser();
+    const body = payload();
+    delete body.price;
+    const res = await request(app)
+      .post('/api/fuel-records')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('VALIDATION_PRICE_REQUIRED');
+  });
+
+  test('updates a record via PATCH with the same semantics as PUT', async () => {
+    const { token } = await makeUser();
+    const created = await request(app)
+      .post('/api/fuel-records')
+      .set('Authorization', `Bearer ${token}`)
+      .send(payload());
+
+    const before = created.body.data.fuelRecord;
+
+    const res = await request(app)
+      .patch(`/api/fuel-records/${before.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ volume: 55.5 });
+
+    expect(res.status).toBe(200);
+    const fr = res.body.data.fuelRecord;
+    expect(fr.volume).toBe(55.5);
+    expect(fr.odometer).toBe(before.odometer); // untouched
+    expect(fr.price).toBe(before.price);
+    expect(fr.date).toBe(before.date);
+    expect(fr.updatedAt >= before.updatedAt).toBe(true);
+  });
+
+  test('rejects an empty PATCH body like PUT does', async () => {
+    const { token } = await makeUser();
+    const created = await request(app)
+      .post('/api/fuel-records')
+      .set('Authorization', `Bearer ${token}`)
+      .send(payload());
+
+    const res = await request(app)
+      .patch(`/api/fuel-records/${created.body.data.fuelRecord.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ userId: 999, carId: 'something' }); // only non-updatable fields
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('VALIDATION_BODY_EMPTY');
+  });
 });

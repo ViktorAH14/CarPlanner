@@ -46,22 +46,23 @@ router.get(
   })
 );
 
-// PUT /api/fuel-records/:id — partial update (contract: every field except
-// id, userId, carId is optional; at least one field must be present)
-router.put(
-  '/:id',
-  wrap(async (req, res) => {
-    res.json({
-      data: {
-        fuelRecord: await service.updateRecord(
-          req.user.id,
-          req.params.id,
-          req.body
-        ),
-      },
-    });
-  })
-);
+// PATCH/PUT /api/fuel-records/:id — partial update (contract: every field
+// except id, userId, carId is optional; at least one field must be present).
+// The issue (#24) calls for PATCH; PUT is kept as a synonym with the same
+// semantics, so both methods hit the same handler.
+const updateHandler = wrap(async (req, res) => {
+  res.json({
+    data: {
+      fuelRecord: await service.updateRecord(
+        req.user.id,
+        req.params.id,
+        req.body
+      ),
+    },
+  });
+});
+router.patch('/:id', updateHandler);
+router.put('/:id', updateHandler);
 
 // DELETE /api/fuel-records/:id — soft delete (D2): sets deletedAt,
 // the row is kept for sync; repeat delete returns 404
