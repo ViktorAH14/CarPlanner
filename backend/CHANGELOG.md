@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.3.0...backend-v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **#24:** Add FuelRecord model and migration ([d70f031](https://github.com/ViktorAH14/CarPlanner/commit/d70f031b7663404db3aab8515e879bebca68aa52))
+* **#24:** Add migrations infrastructure ([4fde3c1](https://github.com/ViktorAH14/CarPlanner/commit/4fde3c1edde8b85d77aa4ee266990aa6f17398ab))
+* **#24:** Add PATCH alias for partial update, cover omitted-field validation ([012b832](https://github.com/ViktorAH14/CarPlanner/commit/012b832384d889df3d0e7ba23d4a7839dfe111dd))
+* **#24:** Implement fuel-records API per contract ([ab1c8c2](https://github.com/ViktorAH14/CarPlanner/commit/ab1c8c2e1f26d849416f228bc3d6099fef5a06d4))
+* **#24:** Use underscored column mapping in User model ([f11ea65](https://github.com/ViktorAH14/CarPlanner/commit/f11ea651105b6f447bc1d05c0ca0eae11a6c4e5d))
+
+
+### Bug Fixes
+
+* **#24:** Fix JSDoc type syntax in errors.js ([d03002c](https://github.com/ViktorAH14/CarPlanner/commit/d03002c1edeaefeb745de2636c0d1504f9387c19))
+* Return 400 on malformed JSON, close DB pool in auth tests ([25c88d8](https://github.com/ViktorAH14/CarPlanner/commit/25c88d82a469c812f01f33b1230d5b06aeab1cc6))
+
 ## [0.3.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.2.0...backend-v0.3.0) (2026-12-01)
 
 

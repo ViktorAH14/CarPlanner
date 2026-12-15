@@ -1,6 +1,6 @@
 {
   "name": "carplanner-backend",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Backend for CarPlanner expense tracker with PostgreSQL",
   "main": "server.js",
   "scripts": {
@@ -16,7 +16,6 @@
     "migrate:status": "sequelize-cli db:migrate:status",
     "migrate:undo": "sequelize-cli db:migrate:undo",
     "migrate:undo:all": "sequelize-cli db:migrate:undo:all"
-
   },
   "keywords": [
     "nodejs",
