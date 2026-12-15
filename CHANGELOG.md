@@ -13,6 +13,30 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 While the version is `0.x`, the API is considered unstable; see
 [CONTRIBUTING.md](./CONTRIBUTING.md), "Versioning & Releases".
 
+## [2026-12-15] — Backend v0.4.0
+
+### Highlights
+
+- **First business feature landed:** fuel records. The app can now store refueling events — the foundation for fuel consumption stats, service reminders, and the offline-first sync layer (#23).
+
+### Backend (backend-v0.4.0)
+
+- **Fuel records model:** new `FuelRecord` model with a sync-ready schema — UUID primary key, `updated_at`, `deleted_at` for soft delete (#24).
+- **Migrations infrastructure:** DB schema is now managed by migrations (`sequelize-cli`), replacing ad-hoc sync on startup (#24).
+- **Fuel records API:** full CRUD under `/api/fuel-records` behind JWT auth — create, list with pagination, single record, partial update (PATCH primary, PUT as an alias with identical semantics), soft delete (#24).
+- **Validation:** required `odometer`/`price`, positive volume, ISO date, boolean `fullTank`; error codes registered centrally in the error-code registry (#24).
+- **API contract:** `docs/features/fuel-records.md` describes the implemented API; deviations from the original issue (PATCH alias, `price` semantics, server-side UUIDs) documented in the issue.
+- **Fixes:** JSDoc type syntax in the error registry (docs generation), 400 on malformed JSON bodies, DB pool cleanup in auth tests.
+
+### Frontend
+
+- No release this cycle; frontend stays at frontend-v0.2.1.
+
+### Comparison Links
+
+- Backend: [Compare backend-v0.3.0...backend-v0.4.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.3.0...backend-v0.4.0)
+- Frontend: unchanged since [frontend-v0.2.1](https://github.com/ViktorAH14/CarPlanner/releases/tag/frontend-v0.2.1)
+
 ## [2026-12-01] — Backend v0.3.0 / Frontend v0.2.1
 
 ### Backend (backend-v0.3.0)
