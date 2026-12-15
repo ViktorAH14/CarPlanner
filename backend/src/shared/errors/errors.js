@@ -88,7 +88,8 @@ const INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR';
  * programming error and fails loudly instead of leaking a wrong status.
  *
  * @param {string} code - key of ERRORS
- * @param {{message?: string}} [details] - optional message override
+ * @param {Object} [details] - optional message override
+ * @param {string} [details.message] - overrides the registry message
  * @returns {Error}
  */
 function createError(code, details = {}) {
