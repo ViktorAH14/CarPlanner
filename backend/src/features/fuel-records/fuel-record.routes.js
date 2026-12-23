@@ -29,7 +29,7 @@ router.post(
   })
 );
 
-// GET /api/fuel-records?limit=&offset=
+// GET /api/fuel-records?limit=&offset=&carId=
 router.get(
   '/',
   wrap(async (req, res) => {
