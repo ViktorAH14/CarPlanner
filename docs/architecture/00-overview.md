@@ -36,10 +36,12 @@ flowchart LR
 
 **Status note:** the diagram shows the _target_ architecture. The client is
 currently a static HomeScreen stub — no local database, no Riverpod, no sync
-(see [01-frontend.md](01-frontend.md) and [03-sync.md](03-sync.md)). The backend has a working auth flow
-(register + login, JWT issuance, error-code contract) and follows the
-feature-based layout with the error-code registry in `shared/errors/`
-(#31); the data layer is planned (#24).
+(see [01-frontend.md](01-frontend.md) and [03-sync.md](03-sync.md)). The backend
+has a working auth flow (register + login, JWT issuance, error-code contract)
+and follows the feature-based layout with the error-code registry in
+`shared/errors/` (#31). The first data feature (fuel records, #24) is
+implemented: migrations are the single source of schema truth, the
+`?carId=` list filter is added by #43.
 
 ## Core architectural principles
 
@@ -79,21 +81,23 @@ as given, not propose them again:
 
 ## Components and responsibilities
 
-| Component  | Tech                   | Responsibility                                                                   | Status                       |
-| ---------- | ---------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
-| Client app | Flutter                | static UI stub (HomeScreen); planned: Riverpod state, Drift storage, sync client | stub                         |
-| API        | Node.js + Express      | auth (implemented), business logic, CRUD, statistics                             | partial (feature-based, #31) |
-| Database   | PostgreSQL (Sequelize) | persistent server-side storage, migrations                                       | planned (#24)                |
-| Sync layer | custom (ADR-0001)      | UI → Drift → SyncService → API                                                   | planned                      |
+| Component  | Tech                   | Responsibility                                                                   | Status                                              |
+| ---------- | ---------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Client app | Flutter                | static UI stub (HomeScreen); planned: Riverpod state, Drift storage, sync client | stub                                                |
+| API        | Node.js + Express      | auth (implemented), business logic, CRUD, statistics                             | partial (feature-based, #31; fuel records #24, #43) |
+| Database   | PostgreSQL (Sequelize) | persistent server-side storage, migrations                                       | implemented (fuel records, #24)                     |
+| Sync layer | custom (ADR-0001)      | UI → Drift → SyncService → API                                                   | planned                                             |
 
 ## Feature roadmap (map of issues)
 
 - #22/#23 — architecture docs (this PR)
 - #31 — backend restructure to feature-based layout, incl. shared error
   registry (prerequisite for #24)
-- #29/#30 — client auth flow, JWT in secure storage
 - #24 — fuel record model (UUID, `updated_at`, `deleted_at` — sync-ready),
-  CRUD, first API contract in `docs/api/`
+  CRUD, first API contract in `docs/api/` — **done (backend-v0.4.0)**
+- #43 — follow-up: `?carId=` list filter for fuel-records (FK for cars —
+  future work)
+- #29/#30 — client auth flow, JWT in secure storage
 - #25 — fuel consumption calculation endpoint
 - #26 — HomeScreen fuel card consumes real API (replaces hardcoded counters)
 - #27 — CI pipeline runs backend tests against a real PostgreSQL service
@@ -104,8 +108,9 @@ as given, not propose them again:
 
 - Branches: `type/<issue#>-<short-name>` (e.g., `feature/24-fuel-record-model`,
   `docs/22-architecture-docs`).
-- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`,
-  `refactor:`); `docs:`, `ci:` and `refactor:` do not trigger releases.
+- Commits: Conventional Commits — the full list of types and scope rules
+  lives in [CONTRIBUTING.md](../../CONTRIBUTING.md); `docs:`, `ci:` and
+  `refactor:` do not trigger releases.
 - Issues: Feature template for features, Task template for tasks.
 - Sync-ready schema conventions for new tables: UUID primary key,
   `user_id`, `car_id`, `created_at`/`updated_at` (UTC), `deleted_at`

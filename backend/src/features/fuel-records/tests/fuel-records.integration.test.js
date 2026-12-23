@@ -35,6 +35,8 @@ function payload(overrides = {}) {
   };
 }
 
+const CAR_ID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
+
 describe('Fuel records API', () => {
   afterAll(async () => {
     await FuelRecord.destroy({
@@ -332,5 +334,97 @@ describe('Fuel records API', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('VALIDATION_BODY_EMPTY');
+  });
+
+  test('filters the list by carId and keeps cross-user isolation', async () => {
+    const { user, token } = await makeUser();
+    const { user: otherUser } = await makeUser();
+
+    // Two own records with the car, one without, one foreign record
+    // with the same carId — only the first two must come back.
+    await FuelRecord.create({
+      userId: user.id,
+      carId: CAR_ID,
+      ...payload({ date: '2026-12-01' }),
+    });
+    await FuelRecord.create({
+      userId: user.id,
+      carId: CAR_ID,
+      ...payload({ date: '2026-12-02', volume: 35 }),
+    });
+    await FuelRecord.create({
+      userId: user.id,
+      ...payload({ date: '2026-12-03' }),
+    });
+    await FuelRecord.create({
+      userId: otherUser.id,
+      carId: CAR_ID,
+      ...payload({ date: '2026-12-04' }),
+    });
+
+    const res = await request(app)
+      .get(`/api/fuel-records?carId=${CAR_ID}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items).toHaveLength(2);
+    expect(res.body.data.total).toBe(2);
+    expect(res.body.data.items.every(i => i.fuelRecord.carId === CAR_ID)).toBe(
+      true
+    );
+    expect(
+      res.body.data.items.every(i => i.fuelRecord.userId === user.id)
+    ).toBe(true);
+  });
+
+  test('combines the carId filter with pagination and a filtered total', async () => {
+    const { user, token } = await makeUser();
+    for (const date of ['2026-12-01', '2026-12-02', '2026-12-03']) {
+      await FuelRecord.create({
+        userId: user.id,
+        carId: CAR_ID,
+        ...payload({ date }),
+      });
+    }
+
+    const res = await request(app)
+      .get(`/api/fuel-records?carId=${CAR_ID}&limit=2&offset=1`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items).toHaveLength(2);
+    expect(res.body.data.total).toBe(3); // filtered count, not the page size
+    expect(res.body.data.items[0].fuelRecord.date).toBe('2026-12-02');
+  });
+
+  test('rejects a non-UUID carId with the registry code', async () => {
+    const { token } = await makeUser();
+    const res = await request(app)
+      .get('/api/fuel-records?carId=not-a-uuid')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('VALIDATION_CARID_INVALID');
+  });
+
+  test('treats a valid unknown carId as an empty result and an empty one as omitted', async () => {
+    const { token } = await makeUser();
+    await request(app)
+      .post('/api/fuel-records')
+      .set('Authorization', `Bearer ${token}`)
+      .send(payload());
+
+    const unknown = await request(app)
+      .get(`/api/fuel-records?carId=00000000-0000-4000-8000-000000000000`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(unknown.status).toBe(200);
+    expect(unknown.body.data.items).toHaveLength(0);
+    expect(unknown.body.data.total).toBe(0);
+
+    const empty = await request(app)
+      .get('/api/fuel-records?carId=')
+      .set('Authorization', `Bearer ${token}`);
+    expect(empty.status).toBe(200);
+    expect(empty.body.data.items).toHaveLength(1);
   });
 });

@@ -76,22 +76,29 @@ A request body that is not valid JSON returns 400
 ### GET /api/fuel-records
 
 List of the user's records, soft-deleted ones excluded. Sorted by
-`date` DESC, `createdAt` DESC. Pagination: `limit` (default 50,
-max 100), `offset` (default 0); out-of-range values fall back to
-defaults.
+`date` DESC, `createdAt` DESC.
 
-200 OK:
+Query parameters:
 
-```json
-{
-  "data": {
-    "items": [{ "fuelRecord": { "...": "..." } }],
-    "total": 128,
-    "limit": 50,
-    "offset": 0
-  }
-}
-```
+| Param    | Type           | Default | Notes                                          |
+| -------- | -------------- | ------- | ---------------------------------------------- |
+| `limit`  | integer 1..100 | 50      | out-of-range values fall back to the default   |
+| `offset` | integer >= 0   | 0       | out-of-range values fall back to the default   |
+| `carId`  | UUID           | —       | filters the list by car, see rules below (#43) |
+
+Filtering rules:
+
+- `carId` restricts the list to the user's records with that `car_id`;
+  the `userId` scope is always applied on top, so a user cannot read
+  another user's records through `carId`.
+- Records with `car_id = NULL` are excluded when the filter is set.
+- Omitted `carId` (or an empty `?carId=`) → all records of the user,
+  behavior unchanged.
+- A syntactically valid UUID matching no records → `200` with
+  `data.items: []` and `total: 0` (the parameter is a filter, not a
+  resource reference — no 404).
+- A non-UUID value → `400` `VALIDATION_CARID_INVALID`.
+- `total` reflects the filtered count, not the unfiltered one.
 
 ### GET /api/fuel-records/:id
 
@@ -144,6 +151,7 @@ Feature codes, registered in `src/shared/errors/errors.js`:
 | `VALIDATION_DATE_INVALID`      | 400  | `date` is not a valid ISO date     |
 | `VALIDATION_FULLTANK_INVALID`  | 400  | `fullTank` must be a boolean       |
 | `VALIDATION_BODY_EMPTY`        | 400  | update with no updatable fields    |
+| `VALIDATION_CARID_INVALID`     | 400  | `carId` is not a valid UUID        |
 
 App-level codes, also in the registry:
 
@@ -165,9 +173,9 @@ Validation naming pattern (also applies to future features):
 - **D3. Pagination is offset/limit.** Cursor pagination (by
   `updatedAt`) is a sync-layer concern, not a CRUD concern.
 - **D4. `carId` is nullable, without a FK.** The `cars` feature does
-  not exist yet; adding the FK and the `?carId=` filter is a
-  follow-up, not a blocker for #24. Until then, `carId` is ignored in
-  request bodies (both create and update).
+  not exist yet; adding the FK is a follow-up. The `?carId=` list
+  filter is implemented (issue #43) and works with plain UUID values;
+  when the `cars` table lands, no contract change is expected.
 - **D5. Decimals are serialized as JSON numbers**, not strings
   (Sequelize returns DECIMAL as strings — the service converts).
 - **D6. `date` (refueling date) is a real field**, defaulting to

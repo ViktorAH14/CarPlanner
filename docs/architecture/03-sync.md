@@ -101,7 +101,7 @@ SyncService sends batches of pending mutations:
       "table": "fuel_records",
       "id": "uuid-1",
       "op": "upsert",
-      "data": { "liters": 40.2, "odometer": 85310 }
+      "data": { "volume": 40.2, "odometer": 85310 }
     },
     { "table": "fuel_records", "id": "uuid-2", "op": "delete" }
   ]

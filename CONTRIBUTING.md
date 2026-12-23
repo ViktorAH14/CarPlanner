@@ -31,7 +31,9 @@ docker compose run --rm backend npm run test
 ```
 
 The server runs on port 3000; the Node.js debugger is available on port 9229.
-Tests use an isolated database (`carplanner_test_db`) and recreate all tables on each run.
+Tests use an isolated database (`carplanner_test_db`); the global setup
+applies all pending migrations before each run. Migrations are the single
+source of schema truth.
 
 **Optional local CI checks (run from backend/):**
 

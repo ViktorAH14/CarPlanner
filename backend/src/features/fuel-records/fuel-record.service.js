@@ -4,6 +4,8 @@ const FuelRecord = require('./FuelRecord');
 const { createError } = require('../../shared/errors/errors');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_VOLUME = 999999.99; // DECIMAL(8,2)
 const MAX_PRICE = 99999999.99; // DECIMAL(10,2)
 const LIST_DEFAULT_LIMIT = 50;
@@ -23,6 +25,18 @@ function isFiniteNumber(value) {
 /** Today's date in UTC as YYYY-MM-DD (contract: date is a UTC calendar date, D6). */
 function todayUTC() {
   return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Validates the carId query filter (#43). A syntactically invalid value
+ * is a client error; a valid UUID that matches nothing is just an empty
+ * result (contract: the filter is not a resource reference).
+ */
+function validateCarId(raw) {
+  if (typeof raw !== 'string' || !UUID_RE.test(raw)) {
+    throw err('VALIDATION_CARID_INVALID');
+  }
+  return raw;
 }
 
 function validateDate(value) {
@@ -174,8 +188,20 @@ async function listRecords(userId, query) {
       : LIST_DEFAULT_LIMIT; // out-of-range falls back to the default (contract)
   const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
 
+  // carId filter (#43): an empty ?carId= counts as omitted (clients often
+  // send the parameter with no value); anything non-UUID is a 400.
+  const carId =
+    query.carId === undefined || query.carId === ''
+      ? undefined
+      : validateCarId(query.carId);
+
+  const where = { userId };
+  if (carId !== undefined) {
+    where.carId = carId;
+  }
+
   const { rows, count } = await FuelRecord.findAndCountAll({
-    where: { userId },
+    where,
     order: [
       ['date', 'DESC'],
       ['createdAt', 'DESC'],
@@ -193,12 +219,7 @@ async function listRecords(userId, query) {
 }
 
 function assertUuid(rawId) {
-  if (
-    typeof rawId !== 'string' ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      rawId
-    )
-  ) {
+  if (typeof rawId !== 'string' || !UUID_RE.test(rawId)) {
     throw err('FUEL_RECORD_NOT_FOUND');
   }
   return rawId;

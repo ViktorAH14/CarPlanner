@@ -31,7 +31,7 @@ const ERRORS = {
     message: 'Invalid or expired token',
   },
 
-  // Fuel records feature (issue #24), naming pattern VALIDATION_<FIELD>_<REASON>
+  // Fuel records feature (issues #24, #43), naming pattern VALIDATION_<FIELD>_<REASON>
   FUEL_RECORD_NOT_FOUND: {
     status: 404,
     message: 'Fuel record not found',
@@ -71,6 +71,10 @@ const ERRORS = {
   VALIDATION_BODY_EMPTY: {
     status: 400,
     message: 'At least one updatable field is required',
+  },
+  VALIDATION_CARID_INVALID: {
+    status: 400,
+    message: 'carId must be a valid UUID',
   },
 
   // Malformed JSON body: client mistake, not a server failure

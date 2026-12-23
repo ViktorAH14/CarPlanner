@@ -138,11 +138,11 @@ Errors are returned as flat JSON:
 | `AUTH_MISSING_TOKEN`        | 401  | protected route called without an access token       | implemented |
 | `AUTH_INVALID_TOKEN`        | 401  | token is invalid or expired                          | implemented |
 | `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON                       | implemented |
-| `VALIDATION_BODY_EMPTY`     | 400  | update with no updatable fields                      | implemented |
 
 Feature-specific validation codes (fuel records: `VALIDATION_VOLUME_*`,
 `VALIDATION_ODOMETER_*`, `VALIDATION_PRICE_*`, `VALIDATION_DATE_INVALID`,
-`VALIDATION_FULLTANK_INVALID`, `FUEL_RECORD_NOT_FOUND`) are listed in the
+`VALIDATION_FULLTANK_INVALID`, `VALIDATION_BODY_EMPTY`,
+`VALIDATION_CARID_INVALID`, `FUEL_RECORD_NOT_FOUND`) are listed in the
 [API contract](../api/fuel-records.md).
 
 All codes live in `src/shared/errors/errors.js`. The global error handler
@@ -158,8 +158,8 @@ For sync-ready tables (new tables, starting with #24):
 - `created_at` / `updated_at` in UTC.
 - `deleted_at` nullable timestamp — soft delete.
 - Schema changes only via migrations; never `sync: true` in production code
-  (the test suite uses `sync({ force: true })` against the isolated test DB
-  — that is test infrastructure, not production).
+  (the test suite applies the same migrations to the isolated test DB —
+  see `backend/tests/setup.js`).
 
 **Exception:** the existing `users` table predates these conventions and
 uses an integer primary key. It stays as is until a migration is
@@ -172,7 +172,7 @@ deliberately planned; new tables follow the conventions above.
 | Auth         | `POST /api/auth/register` (creates user)                 | implemented                                                       |
 | Auth         | `POST /api/auth/login` (issues JWT)                      | implemented                                                       |
 | Protected    | `GET /api/protected/profile`, `POST /api/protected/data` | implemented — _example routes, will be replaced by real features_ |
-| Fuel records | CRUD under `/api/fuel-records`                           | implemented (#24)                                                 |
+| Fuel records | CRUD under `/api/fuel-records`                           | implemented (#24, #43)                                            |
 | Fuel stats   | `GET /api/fuel-stats/consumption` (L/100km)              | planned (#25)                                                     |
 | Sync         | delta endpoints for SyncService                          | planned (03-sync.md)                                              |
 
@@ -187,8 +187,9 @@ itself — see #24).
 - **Integration** (`*.integration.test.js`): routes + Sequelize against a
   real PostgreSQL test database.
 - Tests run against the isolated `carplanner_test_db` (created by
-  `docker/postgres/init-test-db.sql`); before each run all tables are
-  dropped and recreated (`sequelize.sync({ force: true })`).
+  `docker/postgres/init-test-db.sql`); before each run the global setup
+  (`backend/tests/setup.js`) applies all pending migrations. Migrations
+  are the single source of schema truth.
 - Run inside the container: `docker compose run --rm backend npm run test`.
 - #27 reproduces this setup in the CI pipeline (Postgres service +
   test database), not a switch from mocks to a real DB — the real DB is
