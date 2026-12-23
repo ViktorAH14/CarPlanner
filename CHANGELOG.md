@@ -13,6 +13,27 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 While the version is `0.x`, the API is considered unstable; see
 [CONTRIBUTING.md](./CONTRIBUTING.md), "Versioning & Releases".
 
+## [2026-12-23] — Backend v0.5.0
+
+### Highlights
+
+- **Per-car fuel history:** the fuel-records list now accepts an optional `?carId=` filter (#43) — the first step toward per-car consumption analysis once the cars feature lands.
+
+### Backend (backend-v0.5.0)
+
+- **carId list filter:** `GET /api/fuel-records` accepts an optional `?carId=<uuid>`; it combines with `limit`/`offset` and the existing date-descending sort, is scoped to the requesting user, and an invalid UUID returns 400 `VALIDATION_CARID_INVALID`. An empty `?carId=` is treated as omitted; a valid unknown UUID returns an empty list (#43).
+- **Docs alignment:** API contract, READMEs, CONTRIBUTING and the architecture docs updated together with the feature; test setup docs corrected to the migration-based flow.
+- **Tooling fix:** the repo README is now mounted into the backend container so `npm run generate:docs` works locally (`docker-compose.yml`, root-level change).
+
+### Frontend
+
+- No release this cycle; frontend stays at frontend-v0.2.1.
+
+### Comparison Links
+
+- Backend: [Compare backend-v0.4.0...backend-v0.5.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.4.0...backend-v0.5.0)
+- Frontend: unchanged since [frontend-v0.2.1](https://github.com/ViktorAH14/CarPlanner/releases/tag/frontend-v0.2.1)
+
 ## [2026-12-15] — Backend v0.4.0
 
 ### Highlights
@@ -25,7 +46,7 @@ While the version is `0.x`, the API is considered unstable; see
 - **Migrations infrastructure:** DB schema is now managed by migrations (`sequelize-cli`), replacing ad-hoc sync on startup (#24).
 - **Fuel records API:** full CRUD under `/api/fuel-records` behind JWT auth — create, list with pagination, single record, partial update (PATCH primary, PUT as an alias with identical semantics), soft delete (#24).
 - **Validation:** required `odometer`/`price`, positive volume, ISO date, boolean `fullTank`; error codes registered centrally in the error-code registry (#24).
-- **API contract:** `docs/features/fuel-records.md` describes the implemented API; deviations from the original issue (PATCH alias, `price` semantics, server-side UUIDs) documented in the issue.
+- **API contract:** `docs/api/fuel-records.md` describes the implemented API; deviations from the original issue (PATCH alias, `price` semantics, server-side UUIDs) documented in the issue.
 - **Fixes:** JSDoc type syntax in the error registry (docs generation), 400 on malformed JSON bodies, DB pool cleanup in auth tests.
 
 ### Frontend
