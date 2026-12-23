@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.4.0...backend-v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **backend:** Filter fuel-records list by carId ([a1611a1](https://github.com/ViktorAH14/CarPlanner/commit/a1611a1d3a588469bc9e4facbe5008749314c25d))
+* Filter fuel-records list by carId (?carId=) ([2ad538a](https://github.com/ViktorAH14/CarPlanner/commit/2ad538a1bf5267acd335eb652effe33d5f19c5f2))
+
 ## [0.4.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.3.0...backend-v0.4.0) (2026-12-15)
 
 
