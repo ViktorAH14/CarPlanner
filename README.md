@@ -144,7 +144,10 @@ Tests use an isolated database (`carplanner_test_db`). Connection URLs come from
 docker compose run --rm backend npm run test
 ```
 
-Before each run, the test suite drops and recreates all tables (`sequelize.sync({ force: true })`).
+Before each run, the global setup (`backend/tests/setup.js`) applies all
+pending migrations to the test database (`carplanner_test_db`). Migrations
+are the single source of schema truth — tests always verify the same
+schema the production code runs against, never `sequelize.sync`.
 
 ### Auto-reload
 
@@ -198,15 +201,15 @@ registry. Full contract per feature lives in `docs/` (see
 All protected routes require a valid `Authorization: Bearer <token>`
 header; a missing, invalid or expired token returns 401.
 
-| Method      | Endpoint                 | Description                             | Success | Errors                              |
-| ----------- | ------------------------ | --------------------------------------- | ------- | ----------------------------------- |
-| GET         | `/api/protected/profile` | Return user from token                  | 200 OK  | 401 (missing/invalid/expired token) |
-| POST        | `/api/protected/data`    | Example authenticated write             | 200 OK  | 401 (missing/invalid/expired token) |
-| POST        | `/api/fuel-records`      | Create a fuel record                    | 201     | 400 (validation codes)              |
-| GET         | `/api/fuel-records`      | List own records (`limit`, `offset`)    | 200     | —                                   |
-| GET         | `/api/fuel-records/:id`  | Single record                           | 200     | 404 (`FUEL_RECORD_NOT_FOUND`)       |
-| PATCH / PUT | `/api/fuel-records/:id`  | Partial update (both methods identical) | 200     | 400, 404                            |
-| DELETE      | `/api/fuel-records/:id`  | Soft delete                             | 200     | 404 (on repeat delete)              |
+| Method      | Endpoint                 | Description                                   | Success | Errors                              |
+| ----------- | ------------------------ | --------------------------------------------- | ------- | ----------------------------------- |
+| GET         | `/api/protected/profile` | Return user from token                        | 200 OK  | 401 (missing/invalid/expired token) |
+| POST        | `/api/protected/data`    | Example authenticated write                   | 200 OK  | 401 (missing/invalid/expired token) |
+| POST        | `/api/fuel-records`      | Create a fuel record                          | 201     | 400 (validation codes)              |
+| GET         | `/api/fuel-records`      | List own records (`limit`, `offset`, `carId`) | 200     | 400 (invalid `carId`),              |
+| GET         | `/api/fuel-records/:id`  | Single record                                 | 200     | 404 (`FUEL_RECORD_NOT_FOUND`)       |
+| PATCH / PUT | `/api/fuel-records/:id`  | Partial update (both methods identical)       | 200     | 400, 404                            |
+| DELETE      | `/api/fuel-records/:id`  | Soft delete                                   | 200     | 404 (on repeat delete)              |
 
 `/api/protected/*` are documentation examples exercising the JWT
 middleware — treat them as placeholders, not as a stable contract.
