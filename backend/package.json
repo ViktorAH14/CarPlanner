@@ -1,6 +1,6 @@
 {
   "name": "carplanner-backend",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Backend for CarPlanner expense tracker with PostgreSQL",
   "main": "server.js",
   "scripts": {
