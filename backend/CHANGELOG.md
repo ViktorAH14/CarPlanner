@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.5.0...backend-v0.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* Stop leaking unknown error messages to API responses ([#51](https://github.com/ViktorAH14/CarPlanner/issues/51)) ([15dc481](https://github.com/ViktorAH14/CarPlanner/commit/15dc481663d9dc4d0e7697934c11728a9752d289))
+
 ## [0.5.0](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.4.0...backend-v0.5.0) (2026-12-23)
 
 
