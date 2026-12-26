@@ -5,13 +5,13 @@
  * human-readable messages. Services and middleware throw errors with
  * a `.code` property; the global error handler resolves the code here.
  *
- * Rules (ADR-0003):
+ * Rules (error-handling contract, docs/architecture/02-backend.md):
  * - every error code used anywhere in the app must be registered here;
  * - no feature-specific error constants outside this registry;
  * - known codes resolve to their registered status/message;
- * - unknown codes fall back to INTERNAL_SERVER_ERROR (500) and keep the
- *   original error message; errors with no code at all get a generic
- *   message — internals are never invented at the response layer.
+ * - unknown codes and errors with no code at all fall back to the
+ *   registered INTERNAL_SERVER_ERROR (500); the original message is
+ *   logged server-side, never returned to the client.
  */
 const ERRORS = {
   CONFLICT_EMAIL_EXISTS: {
@@ -82,6 +82,12 @@ const ERRORS = {
     status: 400,
     message: 'Request body is not valid JSON',
   },
+
+  // Fallback for unrecognized codes and code-less errors
+  INTERNAL_SERVER_ERROR: {
+    status: 500,
+    message: 'Something went wrong',
+  },
 };
 
 const INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR';
@@ -109,27 +115,30 @@ function createError(code, details = {}) {
 /**
  * Resolve an error to its HTTP status and message via the registry.
  *
- * Behavior is preserved from the previous switch-based handler:
- * - known code  -> registered status + message;
- * - unknown code -> 500 + the original err.message;
- * - no code     -> 500 + generic message.
+ * - known code   -> registered status + message;
+ * - unknown code -> INTERNAL_SERVER_ERROR with the registered generic
+ *   message; the original message is never returned to the client and
+ *   is logged by the caller (the global error handler logs every
+ *   error before resolving it);
+ * - no code      -> INTERNAL_SERVER_ERROR with the registered generic
+ *   message.
+ *
+ * @param {Error} err - the error to resolve
+ * @returns {{code: string, status: number, message: string}}
  */
 function resolveError(err) {
-  if (err && err.code) {
-    const known = ERRORS[err.code];
-    if (known) {
-      return { code: err.code, status: known.status, message: known.message };
-    }
+  if (err && err.code && ERRORS[err.code]) {
     return {
-      code: INTERNAL_SERVER_ERROR,
-      status: 500,
-      message: err.message,
+      code: err.code,
+      status: ERRORS[err.code].status,
+      message: ERRORS[err.code].message,
     };
   }
+  const fallback = ERRORS[INTERNAL_SERVER_ERROR];
   return {
     code: INTERNAL_SERVER_ERROR,
-    status: 500,
-    message: 'Something went wrong',
+    status: fallback.status,
+    message: fallback.message,
   };
 }
 
