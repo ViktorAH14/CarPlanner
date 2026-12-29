@@ -41,7 +41,9 @@ has a working auth flow (register + login, JWT issuance, error-code contract)
 and follows the feature-based layout with the error-code registry in
 `shared/errors/` (#31). The first data feature (fuel records, #24) is
 implemented: migrations are the single source of schema truth, the
-`?carId=` list filter is added by #43.
+`?carId=` list filter is added by #43. Unknown and code-less errors resolve
+to the registered `INTERNAL_SERVER_ERROR` fallback instead of leaking the
+raw message (#35).
 
 ## Core architectural principles
 
@@ -90,7 +92,7 @@ as given, not propose them again:
 
 ## Feature roadmap (map of issues)
 
-- #22/#23 — architecture docs (this PR)
+- #22/#23 — architecture docs (merged)
 - #31 — backend restructure to feature-based layout, incl. shared error
   registry (prerequisite for #24)
 - #24 — fuel record model (UUID, `updated_at`, `deleted_at` — sync-ready),
