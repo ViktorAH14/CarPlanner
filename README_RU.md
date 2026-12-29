@@ -28,11 +28,11 @@ CarPlanner/
 │   ├── src/
 │   │   ├── features/                     # Одна папка на фичу (ADR-0003)
 │   │   │   ├── auth/                     # Фича аутентификации (модель, роуты, сервис, тесты)
-│   │   │   └── fuel-records/             # Фича заправок (#24)
+│   │   │   └── fuel-records/             # Фича заправок (#24, #43)
 │   │   ├── shared/                       # Код, используемый двумя и более фичами
 │   │   │   ├── db/                       # Подключение Sequelize
 │   │   │   ├── errors/                   # Реестр кодов ошибок (errors.js)
-│   │   │   ├── middleware/               # JWT-middleware, централизованный обработчик ошибок
+│   │   │   ├── middleware/               # JWT-middleware
 │   │   │   └── utils/                    # Логгер
 │   │   ├── routes/                       # Только приложение-уровневая привязка роутов
 │   │   ├── app.js                        # Сборка Express-приложения
@@ -176,7 +176,7 @@ fvm flutter test
 оборачивают полезную нагрузку в `data`; ошибки возвращаются в плоской форме
 (`{ "error": "<КОД>", "message": "..." }`) с единым реестром кодов ошибок.
 Полный контракт каждой фичи лежит в `docs/` (см.
-`docs/features/fuel-records.md` и `docs/02-backend.md`).
+`docs/api/fuel-records.md` и `docs/02-backend.md`).
 
 ### Публичные эндпоинты
 
@@ -206,7 +206,7 @@ fvm flutter test
 | GET         | `/api/protected/profile` | Возвращает пользователя из токена                 | 200 OK | 401 (токен отсутствует/недействителен/истёк) |
 | POST        | `/api/protected/data`    | Пример авторизованной записи                      | 200 OK | 401 (токен отсутствует/недействителен/истёк) |
 | POST        | `/api/fuel-records`      | Создание записи о заправке                        | 201    | 400 (коды валидации)                         |
-| GET         | `/api/fuel-records`      | Список своих записей (`limit`, `offset`, `carId`) | 200    | 400 (invalid `carId`),                       |
+| GET         | `/api/fuel-records`      | Список своих записей (`limit`, `offset`, `carId`) | 200    | 400 (invalid `carId`)                        |
 | GET         | `/api/fuel-records/:id`  | Одна запись                                       | 200    | 404 (`FUEL_RECORD_NOT_FOUND`)                |
 | PATCH / PUT | `/api/fuel-records/:id`  | Частичное обновление (методы идентичны)           | 200    | 400, 404                                     |
 | DELETE      | `/api/fuel-records/:id`  | Мягкое удаление                                   | 200    | 404 (при повторном удалении)                 |
@@ -284,7 +284,7 @@ fvm flutter analyze
 
 ## 📦 Версионирование и релизы
 
-Проект следует [Semantic Versioning](https://semver.org/) с **пер-компонентными версиями**: бэкенд и фронтенд версионируются и релизятся независимо друг от друга.
+Проект следует [Semantic Versioning](https://semver.org/) с **версиями по компонентам**: бэкенд и фронтенд версионируются и релизятся независимо друг от друга.
 
 - Бэкенд: версия хранится в `backend/package.json`, теги релизов имеют вид `backend-vX.Y.Z`
 - Фронтенд: версия хранится в `frontend/pubspec.yaml`, теги релизов имеют вид `frontend-vX.Y.Z`

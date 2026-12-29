@@ -28,11 +28,11 @@ CarPlanner/
 │   ├── src/
 │   │   ├── features/                     # One folder per feature (ADR-0003)
 │   │   │   ├── auth/                     # Auth feature (model, routes, service, tests)
-│   │   │   └── fuel-records/             # Fuel records feature (#24)
+│   │   │   └── fuel-records/             # Fuel records feature (#24, #43)
 │   │   ├── shared/                       # Code used by 2+ features
 │   │   │   ├── db/                       # Sequelize connection
 │   │   │   ├── errors/                   # Error code registry (errors.js)
-│   │   │   ├── middleware/               # JWT auth middleware, error handler
+│   │   │   ├── middleware/               # JWT auth middleware
 │   │   │   └── utils/                    # Logger
 │   │   ├── routes/                       # App-level route wiring only
 │   │   ├── app.js                        # Express app assembly
@@ -176,7 +176,7 @@ Auth and fuel-records modules are implemented and tested. All responses
 wrap payloads in `data`; errors use a flat shape
 (`{ "error": "<CODE>", "message": "..." }`) with a central error-code
 registry. Full contract per feature lives in `docs/` (see
-`docs/features/fuel-records.md` and `docs/02-backend.md`).
+`docs/api/fuel-records.md` and `docs/02-backend.md`).
 
 ### Public Endpoints
 
@@ -206,7 +206,7 @@ header; a missing, invalid or expired token returns 401.
 | GET         | `/api/protected/profile` | Return user from token                        | 200 OK  | 401 (missing/invalid/expired token) |
 | POST        | `/api/protected/data`    | Example authenticated write                   | 200 OK  | 401 (missing/invalid/expired token) |
 | POST        | `/api/fuel-records`      | Create a fuel record                          | 201     | 400 (validation codes)              |
-| GET         | `/api/fuel-records`      | List own records (`limit`, `offset`, `carId`) | 200     | 400 (invalid `carId`),              |
+| GET         | `/api/fuel-records`      | List own records (`limit`, `offset`, `carId`) | 200     | 400 (invalid `carId`)               |
 | GET         | `/api/fuel-records/:id`  | Single record                                 | 200     | 404 (`FUEL_RECORD_NOT_FOUND`)       |
 | PATCH / PUT | `/api/fuel-records/:id`  | Partial update (both methods identical)       | 200     | 400, 404                            |
 | DELETE      | `/api/fuel-records/:id`  | Soft delete                                   | 200     | 404 (on repeat delete)              |
