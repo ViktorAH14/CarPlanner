@@ -41,7 +41,7 @@ backend/
             auth-fixtures.js
     shared/
       db/                      # Sequelize connection
-      middleware/              # JWT auth middleware, error handler
+      middleware/              # JWT auth middleware
       utils/                   # logger
       errors/                  # error code registry
         errors.js              # { code: { status, message } }
@@ -126,18 +126,20 @@ Errors are returned as flat JSON:
   Not found: 404.
 - Errors with no recognized code fall back to
   `{ "error": "INTERNAL_SERVER_ERROR", "message": "..." }` with HTTP 500;
-  internals are logged, not returned to the client.
+  the fallback is itself a registered code in the registry (#35). Internal
+  details are logged, not returned to the client.
 - The 401 handling on the client is "redirect to login".
 
 ### Error codes (as implemented & planned)
 
-| Code                        | HTTP | Meaning                                              | Status      |
-| --------------------------- | ---- | ---------------------------------------------------- | ----------- |
-| `CONFLICT_EMAIL_EXISTS`     | 409  | registration/login with an email that already exists | implemented |
-| `AUTH_INVALID_CREDENTIALS`  | 401  | wrong email or password                              | implemented |
-| `AUTH_MISSING_TOKEN`        | 401  | protected route called without an access token       | implemented |
-| `AUTH_INVALID_TOKEN`        | 401  | token is invalid or expired                          | implemented |
-| `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON                       | implemented |
+| Code                        | HTTP | Meaning                                              | Status            |
+| --------------------------- | ---- | ---------------------------------------------------- | ----------------- |
+| `CONFLICT_EMAIL_EXISTS`     | 409  | registration/login with an email that already exists | implemented       |
+| `AUTH_INVALID_CREDENTIALS`  | 401  | wrong email or password                              | implemented       |
+| `AUTH_MISSING_TOKEN`        | 401  | protected route called without an access token       | implemented       |
+| `AUTH_INVALID_TOKEN`        | 401  | token is invalid or expired                          | implemented       |
+| `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON                       | implemented       |
+| `INTERNAL_SERVER_ERROR`     | 500  | fallback for unknown and code-less errors            | implemented (#35) |
 
 Feature-specific validation codes (fuel records: `VALIDATION_VOLUME_*`,
 `VALIDATION_ODOMETER_*`, `VALIDATION_PRICE_*`, `VALIDATION_DATE_INVALID`,
@@ -198,3 +200,6 @@ itself — see #24).
   `auth.integration.test.js` and `auth.middleware.integration.test.js`
   (moved and renamed in #31). The global `setup.js` stays at
   `backend/tests/setup.js` and is wired via `setupFilesAfterEnv`.
+- The error-code registry is covered by the first unit suite:
+  `src/shared/errors/tests/errors.unit.test.js` (colocated `tests/`,
+  `#*.unit.test.js` naming — #35).
