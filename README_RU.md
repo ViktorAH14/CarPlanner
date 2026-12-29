@@ -176,7 +176,7 @@ fvm flutter test
 оборачивают полезную нагрузку в `data`; ошибки возвращаются в плоской форме
 (`{ "error": "<КОД>", "message": "..." }`) с единым реестром кодов ошибок.
 Полный контракт каждой фичи лежит в `docs/` (см.
-`docs/api/fuel-records.md` и `docs/02-backend.md`).
+`docs/api/fuel-records.md` и `docs/architecture/02-backend.md`).
 
 ### Публичные эндпоинты
 

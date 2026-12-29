@@ -5,7 +5,7 @@ Thank you for considering a contribution! This guide describes how to set up the
 ## 📋 Before You Start
 
 1. Check the [Sprint Board](https://github.com/users/ViktorAH14/projects/4) — your task may already be tracked.
-2. For bigger ideas, start a discussion first: [Discussions](https://github.com/ViktorAH14/discussions).
+2. For bigger ideas, start a discussion first: [Discussions](https://github.com/ViktorAH14/CarPlanner/discussions).
 3. For bugs and features, [open an issue](https://github.com/ViktorAH14/CarPlanner/issues) using one of the available issue templates.
 
 ## 🛠 Developer Setup

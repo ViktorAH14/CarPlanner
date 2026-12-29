@@ -176,7 +176,7 @@ Auth and fuel-records modules are implemented and tested. All responses
 wrap payloads in `data`; errors use a flat shape
 (`{ "error": "<CODE>", "message": "..." }`) with a central error-code
 registry. Full contract per feature lives in `docs/` (see
-`docs/api/fuel-records.md` and `docs/02-backend.md`).
+`docs/api/fuel-records.md` and `docs/architecture/02-backend.md`).
 
 ### Public Endpoints
 
