@@ -13,6 +13,28 @@ and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 While the version is `0.x`, the API is considered unstable; see
 [CONTRIBUTING.md](./CONTRIBUTING.md), "Versioning & Releases".
 
+## [2026-12-26] — Backend v0.5.1
+
+### Highlights
+
+- **Security hardening:** API responses no longer leak internal error messages. An error with an unrecognized code (or no code at all) now resolves to the registered generic `INTERNAL_SERVER_ERROR` fallback instead of exposing the raw `err.message` to the client (#35).
+
+### Backend (backend-v0.5.1)
+
+- **Error fallback:** `resolveError` falls back to `INTERNAL_SERVER_ERROR` (500) for unknown codes and code-less errors; the original message remains visible only in the server log, matching the error-handling contract in `docs/architecture/02-backend.md` (#35).
+- **Registry completeness:** `INTERNAL_SERVER_ERROR` added to the error-code registry as the single fallback definition, replacing a hardcoded string.
+- **Docs hygiene:** the registry JSDoc now references the error-handling contract in 02-backend.md instead of ADR-0003 (which covers the feature-based structure, not registry rules).
+- **Tests:** first unit test suite for the error registry — known-code passthrough, unknown-code and no-code fallbacks (message not leaked), `createError` rejection on unregistered codes. 39 tests passing.
+
+### Frontend
+
+- No release this cycle; frontend stays at frontend-v0.2.1.
+
+### Comparison Links
+
+- Backend: [Compare backend-v0.5.0...backend-v0.5.1](https://github.com/ViktorAH14/CarPlanner/compare/backend-v0.5.0...backend-v0.5.1)
+- Frontend: unchanged since [frontend-v0.2.1](https://github.com/ViktorAH14/CarPlanner/releases/tag/frontend-v0.2.1)
+
 ## [2026-12-23] — Backend v0.5.0
 
 ### Highlights
