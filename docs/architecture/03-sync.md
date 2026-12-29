@@ -64,8 +64,9 @@ flowchart LR
 database, no repositories, no sync. Everything described below is the target
 design. The actual build order is: local Drift storage and the
 repositories/flow for fuel records first, then SyncService on top of an
-already-working local flow. This document records the design in advance so
-that #24 (schema conventions) and the future client work align with it.
+already-working local flow. This document records the design so that the
+future client work aligns with the schema conventions already landed
+by #24.
 
 ## Sync model design
 
@@ -95,12 +96,13 @@ SyncService sends batches of pending mutations:
 
 ```json
 {
-  "since": "2026-12-06T10:00:00Z",
+  "since": { "fuel_records": "2026-12-06T10:00:00Z" },
   "changes": [
     {
       "table": "fuel_records",
       "id": "uuid-1",
       "op": "upsert",
+      "base_updated_at": "2026-12-01T08:30:00Z",
       "data": { "volume": 40.2, "odometer": 85310 }
     },
     { "table": "fuel_records", "id": "uuid-2", "op": "delete" }
@@ -108,11 +110,63 @@ SyncService sends batches of pending mutations:
 }
 ```
 
-- `delete` maps to soft delete on the server (`deleted_at` set).
-- The server stamps `updated_at` on acceptance. A row the client has not
-  seen before adopts the server's authoritative `updated_at`.
-- Acknowledged mutations are removed from the local log; the response also
-  carries a **pull delta** (see below) so a full cycle costs one round-trip.
+- `since` — the client's `last_synced_at` per table at the moment the batch
+  was assembled (a map keyed by table, matching the per-table cursors of
+  the pull flow). The server uses it solely to compute the pull delta
+  returned in the same response; it never gates mutation acceptance.
+  Cursors are always server-stamped values taken from previous responses,
+  so client/server clock skew never distorts the pull window. `since: null`
+  for a table (first sync, or a device that has never pulled) → the pull
+  section for that table is a full snapshot, not a delta.
+- Each `upsert` entry carries `base_updated_at` — the row version the
+  client based its edit on. The server compares it with the stored
+  `updated_at`: newer or unknown row → apply and stamp a fresh
+  authoritative `updated_at`; equal or older → no-op. This single check
+  provides both last-writer-wins and retry idempotency. `base_updated_at`
+  is a wire-protocol field only: it is derived from the client's stored
+  copy of `updatedAt` and is never persisted as a column.
+- Offline-created rows (a row that exists only on the client) send no
+  `base_updated_at`: the server accepts the row as new, adopts the
+  client-generated UUID (valid and not already present) and stamps a fresh
+  authoritative `updated_at`.
+- `delete` maps to soft delete on the server (`deleted_at` set) and applies
+  unconditionally: repeated tombstones are no-ops. This is deliberately
+  more tolerant than the CRUD `DELETE /api/fuel-records/:id`, which returns
+  404 on a repeat delete — the sync path optimizes for convergence, not for
+  call-site errors.
+- The response carries per-entry acks plus the pull delta, wrapped in
+  `data` per the standard response contract:
+
+```json
+{
+  "data": {
+    "ack": {
+      "applied": ["uuid-1"],
+      "superseded": []
+    },
+    "pull": {
+      "cursors": { "fuel_records": "2026-12-06T12:00:00Z" },
+      "changes": [
+        {
+          "table": "fuel_records",
+          "id": "uuid-3",
+          "op": "upsert",
+          "data": { "volume": 38.5, "odometer": 85100 }
+        }
+      ]
+    }
+  }
+}
+```
+
+- `ack.applied` — mutations accepted and stamped with a fresh
+  `updated_at`. `ack.superseded` — mutations that lost last-writer-wins
+  (a newer server version existed). Both lists clear entries from the
+  local mutation log; superseded ones are cleared only after the `pull`
+  delta from the same response is applied, so the losing edit is replaced
+  by the winning version within the same cycle.
+- `pull.cursors` are server-stamped values the client stores as its
+  `last_synced_at` per table — the `since` of the next cycle.
 
 ### Pull (server → client)
 
@@ -122,6 +176,10 @@ the client can remove them locally.
 
 - Rows are applied by the conflict rule below.
 - Tombstones win regardless of timestamps (see conflict resolution).
+- Implementation note: the delta query reads soft-deleted rows explicitly,
+  bypassing the default Sequelize scope that hides `deleted_at` from CRUD
+  reads — tombstones must reach the client even though `deletedAt` never
+  appears in CRUD responses.
 
 ### Conflict resolution
 
@@ -143,16 +201,17 @@ ever become a feature (out of scope).
 
 - Deltas carry monotonic sequence numbers (or strictly ordered
   `updated_at`) — the client applies pull deltas in order.
-- Push must be idempotent: the server treats an already-known UUID with an
-  equal or older `updated_at` as a no-op, so a retried push never
-  duplicates or regresses data.
+- Push is idempotent by the LWW check: a retried `upsert` whose
+  `base_updated_at` is equal to or older than the stored `updated_at` is a
+  no-op (reported as `superseded`), so a retry never duplicates or
+  regresses data.
 
 ## Scope guard
 
 Sync is deliberately **not implemented** in the current milestone. This
-document records the design so that #24 (fuel record model) and the schema
-conventions already anticipate it. Implementation order after the current
-milestone: delta endpoints → SyncService → background scheduling →
+document records the design so that the future client work aligns with the
+schema conventions already landed by #24. Implementation order after the
+current milestone: delta endpoints → SyncService → background scheduling →
 conflict tests.
 
 No production code depends on this document being final — treat it as the
