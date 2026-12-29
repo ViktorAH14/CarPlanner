@@ -3,8 +3,8 @@
 > **Status:** implemented (issue #24). This document describes the API
 > as implemented; changes to behavior must be reflected here in the same
 > commit.
-> Related docs: [../02-backend.md](../architecture/02-backend.md) — response/error
-> contract, [../03-sync.md](../architecture/03-sync.md) — sync-ready schema.
+> Related docs: [02-backend.md](../architecture/02-backend.md) — response/error
+> contract, [03-sync.md](../architecture/03-sync.md) — sync-ready schema.
 
 ## Data model
 
@@ -165,9 +165,10 @@ Validation naming pattern (also applies to future features):
 ## Decisions
 
 - **D1. UUID in JSON is a string.** No binary/hex serialization. IDs are
-  generated server-side today; the sync layer (#23) will additionally
-  accept client-provided ids on POST for offline-created records —
-  tracked with the sync follow-up, not here.
+  generated server-side today; offline-created records with
+  client-generated UUIDs will be accepted via the sync delta endpoint,
+  not via POST (see [03-sync.md](../architecture/03-sync.md)) — tracked
+  with the sync follow-up, not here.
 - **D2. Soft delete is invisible on reads.** `deletedAt` is never in
   responses; deleted records are excluded from lists and lookups.
 - **D3. Pagination is offset/limit.** Cursor pagination (by
