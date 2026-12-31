@@ -138,7 +138,9 @@ On the first start, Postgres creates both `carplanner_db` and `carplanner_test_d
 
 ### 3. Run Backend Tests
 
-Tests use an isolated database (`carplanner_test_db`). Connection URLs come from Docker Compose; the test script only sets `NODE_ENV=test` and a fixed `JWT_SECRET` for middleware tests.
+Tests use an isolated database (`carplanner_test_db`). Connection URLs come
+from Docker Compose; the test script only sets `NODE_ENV=test` and a fixed
+`JWT_SECRET` for middleware tests.
 
 ```bash
 docker compose run --rm backend npm run test
@@ -148,6 +150,38 @@ Before each run, the global setup (`backend/tests/setup.js`) applies all
 pending migrations to the test database (`carplanner_test_db`). Migrations
 are the single source of schema truth — tests always verify the same
 schema the production code runs against, never `sequelize.sync`.
+
+#### Backend tests in CI vs locally
+
+CI (`.github/workflows/backend-ci.yml`) runs the same test suite against a
+real PostgreSQL service container — not a mock. Differences from the local
+setup:
+
+- CI hardcodes throwaway credentials (`postgres`/`postgres`) for its
+  ephemeral service container; locally, values come from your `.env`.
+- CI creates `carplanner_test_db` with a `psql` step before the test run;
+  locally, the Docker Compose init script
+  (`docker/postgres/init-test-db.sql`) creates it on first DB volume init.
+- Both setups apply migrations before the suite via `backend/tests/setup.js`
+  — the same code path, so a test failing locally reproduces in CI and
+  vice versa (given the same schema).
+
+#### Debugging a failing CI job
+
+Identify which step failed:
+
+- `check-format` and `lint` are pure local commands — run them locally
+  (see the [Optional local CI checks](#-developer-setup) section in
+  CONTRIBUTING.md) with the same output CI shows.
+- A test failure is best reproduced locally with the command CI runs:
+
+  ```bash
+  docker compose run --rm backend npm run test:coverage
+  ```
+
+- If only CI fails while the local run is green, check the step's log
+  first. Most commonly it is the service container not being ready
+  (health check) or a migration error visible in the `setup.js` output.
 
 ### Auto-reload
 
