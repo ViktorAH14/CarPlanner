@@ -107,6 +107,8 @@ as given, not propose them again:
 - #55 — custom sync layer: server delta endpoints, SyncService, conflict
   handling (design: 03-sync.md, ADR-0001; client part waits for local
   Drift storage)
+- #56 — local-first client storage: Drift database, repositories, fuel
+  feature (prerequisite for #55)
 - #28 — service reminders (backlog)
 
 ## Conventions

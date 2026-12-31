@@ -76,7 +76,7 @@ frontend/lib/
       widgets/                # stat cards, action button (to be extracted)
     fuel/
       providers/              # planned: #26 — fuel stats state
-      repositories/           # planned: local-first data source (new issue, #23 follow-up)
+      repositories/           # planned: local-first data source (#56, prerequisite for #55)
       services/
         sync_service.dart     # planned: SyncService (see 03-sync.md)
   shared/
@@ -106,10 +106,10 @@ Rules:
 2. **#29/#30 — auth flow.** Login screen, `authProvider`, JWT stored in
    secure storage; API client attaches the token; 401 responses redirect to
    login (see the error contract in [02-backend.md](02-backend.md)).
-3. **Local-first flow (follow-up to #23 — open a new issue).** Drift
-   database, repositories, `fuel/` feature: UI reads from Drift, writes go
-   local first ([03-sync.md](03-sync.md)). This is the prerequisite for
-   SyncService.
+3. **Local-first flow (client storage milestone, #56).**
+   Drift database, repositories, `fuel/` feature: UI reads from Drift,
+   writes go local first ([03-sync.md](03-sync.md)). This is the
+   prerequisite for SyncService (#55).
 
 ## State management conventions (planned)
 
