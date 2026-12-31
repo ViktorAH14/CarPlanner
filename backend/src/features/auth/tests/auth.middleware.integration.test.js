@@ -5,11 +5,16 @@ const { sequelize } = require('../../../shared/db/database');
 describe('Auth Middleware & Protected Routes', () => {
   let validToken;
   const userPayload = { id: 1, email: 'test@example.com' };
-  const secret = 'dummy_secret'; // Matches the one in your package.json test script
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error(
+      'JWT_SECRET is not set. Run tests via `npm test` / `npm run test:coverage`, which provide it.'
+    );
+  }
 
   beforeAll(() => {
-    // Manually sign a valid token for testing purposes
-    // We use the same secret that jest runs with
+    // Sign a token with the same secret the middleware verifies against
+    // (provided by the test script in package.json).
     const jwt = require('jsonwebtoken');
     validToken = jwt.sign(userPayload, secret, { expiresIn: '1h' });
   });
