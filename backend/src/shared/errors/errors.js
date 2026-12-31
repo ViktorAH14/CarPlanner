@@ -77,6 +77,16 @@ const ERRORS = {
     message: 'carId must be a valid UUID',
   },
 
+  // Auth feature (issue #36), same VALIDATION_<CONTEXT>_<REASON> pattern
+  VALIDATION_EMAIL_PASSWORD_REQUIRED: {
+    status: 400,
+    message: 'Email and password are required',
+  },
+  VALIDATION_LOGIN_CREDENTIALS_REQUIRED: {
+    status: 400,
+    message: 'Email and password are required',
+  },
+
   // Malformed JSON body: client mistake, not a server failure
   VALIDATION_BODY_MALFORMED: {
     status: 400,

@@ -132,20 +132,22 @@ Errors are returned as flat JSON:
 
 ### Error codes (as implemented & planned)
 
-| Code                        | HTTP | Meaning                                              | Status            |
-| --------------------------- | ---- | ---------------------------------------------------- | ----------------- |
-| `CONFLICT_EMAIL_EXISTS`     | 409  | registration/login with an email that already exists | implemented       |
-| `AUTH_INVALID_CREDENTIALS`  | 401  | wrong email or password                              | implemented       |
-| `AUTH_MISSING_TOKEN`        | 401  | protected route called without an access token       | implemented       |
-| `AUTH_INVALID_TOKEN`        | 401  | token is invalid or expired                          | implemented       |
-| `VALIDATION_BODY_MALFORMED` | 400  | request body is not valid JSON                       | implemented       |
-| `INTERNAL_SERVER_ERROR`     | 500  | fallback for unknown and code-less errors            | implemented (#35) |
+| Code                                    | HTTP | Meaning                                              | Status            |
+| --------------------------------------- | ---- | ---------------------------------------------------- | ----------------- |
+| `CONFLICT_EMAIL_EXISTS`                 | 409  | registration/login with an email that already exists | implemented       |
+| `AUTH_INVALID_CREDENTIALS`              | 401  | wrong email or password                              | implemented       |
+| `AUTH_MISSING_TOKEN`                    | 401  | protected route called without an access token       | implemented       |
+| `AUTH_INVALID_TOKEN`                    | 401  | token is invalid or expired                          | implemented       |
+| `VALIDATION_BODY_MALFORMED`             | 400  | request body is not valid JSON                       | implemented       |
+| `VALIDATION_EMAIL_PASSWORD_REQUIRED`    | 400  | register: email or password is missing               | implemented (#36) |
+| `VALIDATION_LOGIN_CREDENTIALS_REQUIRED` | 400  | login: credentials are missing                       | implemented (#36) |
+| `INTERNAL_SERVER_ERROR`                 | 500  | fallback for unknown and code-less errors            | implemented (#35) |
 
 Feature-specific validation codes (fuel records: `VALIDATION_VOLUME_*`,
 `VALIDATION_ODOMETER_*`, `VALIDATION_PRICE_*`, `VALIDATION_DATE_INVALID`,
 `VALIDATION_FULLTANK_INVALID`, `VALIDATION_BODY_EMPTY`,
 `VALIDATION_CARID_INVALID`, `FUEL_RECORD_NOT_FOUND`) are listed in the
-[API contract](../api/fuel-records.md).
+[API contract](../api/fuel-records.md). Auth validation codes are listed in the table above.
 
 All codes live in `src/shared/errors/errors.js`. The global error handler
 uses this registry; no feature-specific switch logic remains in `app.js`.
