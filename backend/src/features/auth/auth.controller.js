@@ -7,6 +7,7 @@
  */
 
 const authService = require('./auth.service');
+const { createError, resolveError } = require('../../shared/errors/errors');
 
 /**
  * Handles user registration POST request.
@@ -20,10 +21,7 @@ exports.register = async (req, res) => {
     const { email, password, firstName, lastName } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        error: 'VALIDATION_EMAIL_PASSWORD_REQUIRED',
-        message: 'Email and password are required',
-      });
+      throw createError('VALIDATION_EMAIL_PASSWORD_REQUIRED');
     }
 
     const user = await authService.registerUser(
@@ -43,17 +41,11 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
-    if (error.code === 'CONFLICT_EMAIL_EXISTS') {
-      return res.status(409).json({
-        error: error.code,
-        message: 'A user with this email already exists',
-      });
-    }
-
     console.error(error);
-    return res.status(500).json({
-      error: 'INTERNAL_SERVER_ERROR',
-      message: 'Something went wrong',
+    const resolved = resolveError(error);
+    return res.status(resolved.status).json({
+      error: resolved.code,
+      message: resolved.message,
     });
   }
 };
@@ -70,10 +62,7 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        error: 'VALIDATION_LOGIN_CREDENTIALS_REQUIRED',
-        message: 'Email and password are required',
-      });
+      throw createError('VALIDATION_LOGIN_CREDENTIALS_REQUIRED');
     }
 
     // loginUser now returns { user, token }
@@ -87,18 +76,11 @@ exports.login = async (req, res) => {
       },
     });
   } catch (error) {
-    // Generic 401 for any auth failure (security best practice)
-    if (error.code === 'AUTH_INVALID_CREDENTIALS') {
-      return res.status(401).json({
-        error: error.code,
-        message: 'Invalid email or password',
-      });
-    }
-
     console.error(error);
-    return res.status(500).json({
-      error: 'INTERNAL_SERVER_ERROR',
-      message: 'Something went wrong',
+    const resolved = resolveError(error);
+    return res.status(resolved.status).json({
+      error: resolved.code,
+      message: resolved.message,
     });
   }
 };
