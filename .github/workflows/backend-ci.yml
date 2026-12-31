@@ -58,7 +58,8 @@ jobs:
       - name: Create test database
         working-directory: ./backend
         run: |
-          psql -h localhost -U postgres -d carplanner_db -c "CREATE DATABASE carplanner_test_db;" || true
+          psql -h localhost -U postgres -d carplanner_db -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE carplanner_test_db;"
         env:
           PGPASSWORD: postgres
 
