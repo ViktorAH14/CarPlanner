@@ -216,3 +216,4 @@ conflict tests.
 
 No production code depends on this document being final — treat it as the
 current best plan (ADR-0001 rationale covers why not PowerSync).
+Implementation is tracked as #55.

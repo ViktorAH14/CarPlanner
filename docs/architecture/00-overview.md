@@ -104,6 +104,9 @@ as given, not propose them again:
 - #26 — HomeScreen fuel card consumes real API (replaces hardcoded counters)
 - #27 — CI pipeline runs backend tests against a real PostgreSQL service
   (already used locally; #27 reproduces the setup in the pipeline)
+- #55 — custom sync layer: server delta endpoints, SyncService, conflict
+  handling (design: 03-sync.md, ADR-0001; client part waits for local
+  Drift storage)
 - #28 — service reminders (backlog)
 
 ## Conventions

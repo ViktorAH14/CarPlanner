@@ -167,8 +167,8 @@ Validation naming pattern (also applies to future features):
 - **D1. UUID in JSON is a string.** No binary/hex serialization. IDs are
   generated server-side today; offline-created records with
   client-generated UUIDs will be accepted via the sync delta endpoint,
-  not via POST (see [03-sync.md](../architecture/03-sync.md)) — tracked
-  with the sync follow-up, not here.
+  not via POST (see [03-sync.md](../architecture/03-sync.md)) — to be
+  implemented in #55.
 - **D2. Soft delete is invisible on reads.** `deletedAt` is never in
   responses; deleted records are excluded from lists and lookups.
 - **D3. Pagination is offset/limit.** Cursor pagination (by
